@@ -39,6 +39,18 @@ describe('providerListProblem', () => {
     expect(providerListProblem([{ id: 'immoscout' }], meta)).toMatch(/empty/);
   });
 
+  // Saving any job with Boligsiden failed here: the form took the API url, this check wanted www.
+  it('accepts a search on the API host of a provider that declares searchHosts', async () => {
+    const { metaInformation } = await import('../../../lib/provider/boligsiden.js');
+    const boligsiden = new Map([['boligsiden', metaInformation]]);
+    const url = 'https://api.boligsiden.dk/search/cases?zipCodes=5000';
+
+    expect(providerListProblem([{ id: 'boligsiden', url }], boligsiden)).toBeNull();
+    expect(providerListProblem([{ id: 'boligsiden', url: 'https://www.boligsiden.dk/tilsalg' }], boligsiden)).toMatch(
+      /wrongHost/,
+    );
+  });
+
   it('leaves a bare homepage to the form, so an older job that carries one can still be saved', () => {
     expect(providerListProblem([{ id: 'immoscout', url: 'https://www.immobilienscout24.de/' }], meta)).toBeNull();
   });
