@@ -1,7 +1,17 @@
 {
   "schemaVersion": 1,
-  "releasedVersion": "29.2.1-dk.3",
+  "releasedVersion": "32.3.1-dk.1",
   "releases": [
+    {
+      "version": "32.3.1-dk.1",
+      "date": "2026-12-27",
+      "entries": [
+        {
+          "title": "Sync upstream 32.3.1",
+          "text": "<ul><li><b>Kroner:</b> older Danish listings saved without a currency are now treated as kroner, not euros.</li><li><b>Filters:</b> filter listings by price, size and rooms.</li><li><b>Phone:</b> a new layout for small screens.</li><li><b>Sign-in and alerts:</b> passkeys and web push notifications.</li><li><b>Upstream:</b> brings in Fredy 32.3.1.</li></ul>"
+        }
+      ]
+    },
     {
       "version": "30.2.0-dk.1",
       "date": "2026-11-06",
