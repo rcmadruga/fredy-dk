@@ -24,6 +24,7 @@ import { SegmentPart } from '../../components/segment/SegmentPart.jsx';
 import SettingsSaveBar from '../../components/settingsShell/SettingsSaveBar.jsx';
 import ProfileForm from './components/ProfileForm.jsx';
 import HouseholdHeadline from './components/HouseholdHeadline.jsx';
+import RulesPicker, { countryName } from './components/RulesPicker.jsx';
 import PropertyForm from './components/PropertyForm.jsx';
 import DanishBuying from './components/DanishBuying.jsx';
 import RentPanel from './components/RentPanel.jsx';
@@ -40,9 +41,10 @@ import { useActions, useFredyState, useSelector } from '../../services/state/sto
 import { errorMessage } from '../../services/xhr.js';
 import { useFinanceProfile } from '../../hooks/useFinanceProfile.js';
 import { summariseHousehold } from '../../services/finance/householdSummary.js';
+import { marketFromSearch } from '../../services/finance/calculatorPrefill.js';
 import { discardSection, financeDirtyState, isSectionDirty } from '../../services/finance/financeDirty.js';
 import { useUnsavedWarning } from '../../hooks/useUnsavedWarning.js';
-import { useTranslation } from '../../services/i18n/i18n.jsx';
+import { useLocale, useTranslation } from '../../services/i18n/i18n.jsx';
 import { DEFAULT_CURRENCY } from '../../services/price/priceService.js';
 
 import './FinanceCalculator.less';
@@ -118,10 +120,17 @@ SectionDelete.displayName = 'SectionDelete';
  */
 export default function FinanceCalculator() {
   const t = useTranslation();
+  const locale = useLocale();
   const actions = useActions();
   const [searchParams] = useSearchParams();
   const { profile: storedProfile, stored, anyComplete } = useFinanceProfile();
   const pois = useSelector((state) => state.tracking.pois);
+  // Whose purchase rules the stored profile was summarised with, until the draft's own calculation
+  // says which it used. Both come from the server, so the form and the answer beside it always
+  // follow the same rules.
+  const summaryCountry = useSelector((state) => state.finance.summary?.country);
+  const summarySurchargeField = useSelector((state) => state.finance.summary?.rentSurchargeField);
+  const summaryRuleCountries = useSelector((state) => state.finance.summary?.ruleCountries);
 
   // Never `{}`: the Buy tab dereferences `draft.financing.scenarios`, and there is no error
   // boundary in the app, so one failed profile-summary request would blank the whole page. The
@@ -133,30 +142,39 @@ export default function FinanceCalculator() {
   // server-side - the browser holds no finance math - so one request answers every panel here.
   const [draftSummary, setDraftSummary] = React.useState(null);
   const result = draftSummary?.result ?? null;
+  const country = draftSummary?.country ?? summaryCountry ?? 'de';
+  const rentSurchargeField = draftSummary?.rentSurchargeField ?? summarySurchargeField ?? 'nebenkostenPct';
+  const ruleCountries = draftSummary?.ruleCountries ?? summaryRuleCountries ?? [country];
   // Which section has a request in flight, so only the button that was clicked spins.
   const [saving, setSaving] = React.useState(null);
   const [deleting, setDeleting] = React.useState(null);
   /** Set as soon as the user changes a field, so the re-seed below stops competing with them. */
   const edited = React.useRef(false);
 
-  // Prefill the price when arriving from a listing ("Calculate financing"). A home priced in kroner
-  // arrives with `market=dk`, which switches the buying tab to the Danish model.
+  // Prefill the price, and the rules it was judged with, when arriving from a listing ("Calculate
+  // financing"): a Dutch listing opens the calculator on the Dutch rules, whatever it modelled last. A
+  // home priced in kroner opens it on the Danish model, and any other home leaves that model again.
   const prefillPrice = searchParams.get('price');
-  const prefillMarket = searchParams.get('market') === 'dk' ? 'dk' : null;
-  const prefillFinancing = (financing) => {
-    const price = Number(prefillPrice);
-    return {
-      ...financing,
-      ...(Number.isFinite(price) && price > 0 ? { purchasePrice: price } : {}),
-      ...(prefillMarket ? { market: prefillMarket } : {}),
-    };
-  };
+  const prefillRules = searchParams.get('rules');
+  const prefillMarket = marketFromSearch(searchParams);
+  const fromListing = React.useCallback(
+    (profile) => {
+      const price = Number(prefillPrice);
+      const financing = {
+        ...(Number.isFinite(price) && price > 0 ? { purchasePrice: price } : {}),
+        ...(prefillMarket ? { market: prefillMarket } : {}),
+      };
+      const prefilled =
+        Object.keys(financing).length > 0 ? { ...profile, financing: { ...profile.financing, ...financing } } : profile;
+      return typeof prefillRules === 'string' && /^[a-z]{2}$/.test(prefillRules)
+        ? { ...prefilled, rulesCountry: prefillRules }
+        : prefilled;
+    },
+    [prefillPrice, prefillRules, prefillMarket],
+  );
   React.useEffect(() => {
-    const price = Number(prefillPrice);
-    if ((Number.isFinite(price) && price > 0) || prefillMarket) {
-      setDraft((current) => ({ ...current, financing: prefillFinancing(current.financing) }));
-    }
-  }, [prefillPrice, prefillMarket]);
+    setDraft((current) => fromListing(current));
+  }, [fromListing]);
 
   // Re-seed when the saved profile changes identity. The draft is seeded once at mount, so a
   // profile that only lands afterwards - the settings request still in flight, or a reload
@@ -166,11 +184,7 @@ export default function FinanceCalculator() {
     if (edited.current || storedProfile == null) {
       return;
     }
-    setDraft(
-      (Number.isFinite(Number(prefillPrice)) && Number(prefillPrice) > 0) || prefillMarket
-        ? { ...storedProfile, financing: prefillFinancing(storedProfile.financing) }
-        : storedProfile,
-    );
+    setDraft(fromListing(storedProfile));
     // Deliberately keyed on the stored profile alone: the prefill has its own effect, and
     // re-running this one whenever the URL changes would throw away edits in progress.
   }, [storedProfile]);
@@ -343,6 +357,16 @@ export default function FinanceCalculator() {
           behind the fold arrives with a working default from `defaultProfile()`. */}
       <section className="finance__household">
         <div>
+          {/* Above both tabs, because it decides the renting surcharge as much as the purchase
+              costs. Listings are judged with their own country's rules whatever is picked here. */}
+          {/* Not in Denmark mode, where the Danish purchase model answers and these rules do not apply. */}
+          {!danishMode && (
+            <RulesPicker
+              value={draft.rulesCountry ?? country}
+              countries={ruleCountries}
+              onChange={(rulesCountry) => patchProfile({ rulesCountry })}
+            />
+          )}
           <HouseholdHeadline
             profile={draft}
             budget={draftSummary?.budget ?? null}
@@ -392,6 +416,7 @@ export default function FinanceCalculator() {
               profile={draft}
               budget={draftSummary?.budget ?? null}
               thresholds={draftSummary?.thresholds?.rent ?? null}
+              surchargeField={rentSurchargeField}
               onChange={patchRenting}
             />
 
@@ -421,7 +446,8 @@ export default function FinanceCalculator() {
             value={market}
             onChange={(event) => patchFinancing({ market: event.target.value })}
           >
-            <Radio value="de">{t('finance.market.de')}</Radio>
+            {/* Everything but Denmark follows the rules picked at the top of the page. */}
+            <Radio value="de">{countryName(country, locale)}</Radio>
             <Radio value="dk">{t('finance.market.dk')}</Radio>
           </RadioGroup>
 
@@ -443,6 +469,9 @@ export default function FinanceCalculator() {
                     costs={result?.financing?.closingCosts ?? null}
                     totalCost={result?.financing?.totalCost ?? null}
                     loanAmount={result?.financing?.loanAmount ?? null}
+                    country={country}
+                    settings={result?.financing?.settings ?? null}
+                    exceedsMaxLoanToValue={result?.financing?.exceedsMaxLoanToValue === true}
                     onChange={patchFinancing}
                   />
                   <ScenarioForm
@@ -467,7 +496,10 @@ export default function FinanceCalculator() {
                   </SegmentPart>
 
                   <SegmentPart name={t('finance.section.budget')} helpText={t('finance.section.budgetHelp')}>
-                    <BudgetChart budget={result?.budget} monthlyRate={primary?.monthlyPayment ?? 0} />
+                    <BudgetChart
+                      budget={result?.budget}
+                      monthlyRate={primary?.netMonthlyPayment ?? primary?.monthlyPayment ?? 0}
+                    />
                   </SegmentPart>
                 </Col>
               </Row>

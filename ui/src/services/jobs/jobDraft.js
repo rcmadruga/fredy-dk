@@ -55,6 +55,9 @@ export const DRAFT_FIELDS = [
   'specFilter',
   'commuteFilter',
   'scoreConfig',
+  'marketFilter',
+  'priceChangeThreshold',
+  'paging',
 ];
 
 /**
@@ -94,7 +97,10 @@ export function hasContent(draft) {
     draft.spatialFilter != null ||
     draft.specFilter != null ||
     draft.commuteFilter != null ||
-    draft.scoreConfig != null
+    draft.scoreConfig != null ||
+    draft.marketFilter != null ||
+    draft.priceChangeThreshold != null ||
+    draft.paging != null
   );
 }
 

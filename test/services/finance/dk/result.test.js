@@ -3,13 +3,13 @@
  * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
  */
 
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { computeFinanceResult, validateProfile } from '../../../../lib/services/finance/calculate.js';
+import { describe, it, expect } from 'vitest';
 import {
   computeDanishResult,
   danishParamsFor,
   isDanishMarket,
   isDanishProfileComplete,
+  validateDanishParams,
 } from '../../../../lib/services/finance/dk/result.js';
 import { normalizeProfile } from '../../../../lib/services/finance/profile.js';
 
@@ -23,31 +23,14 @@ const household = (financing = {}) => ({
   financing: { purchasePrice: 2000000, equity: 300000, market: 'dk', ...financing },
 });
 
-describe('computeFinanceResult picks the model by currency', () => {
-  it('answers a DKK listing with the Danish model', () => {
-    const result = computeFinanceResult(household(), { currency: 'DKK' });
+describe('computeDanishResult', () => {
+  it('says which model and currency it answers in', () => {
+    const result = computeDanishResult(household());
     expect(result.model).toBe('dk');
     expect(result.currency).toBe('DKK');
     expect(result.dk.purchasePrice).toBe(2000000);
   });
 
-  afterEach(() => vi.useRealTimers());
-
-  it('leaves every other currency on the German model, untouched', () => {
-    // The debt-free date reads the clock; freeze it so two calls can be compared.
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-10-10T10:00:00Z'));
-    const profile = household({ bundesland: 'NW' });
-    const german = computeFinanceResult(profile);
-    expect(german.model).toBeUndefined();
-    expect(german.financing.primary).toBeDefined();
-    // Asking explicitly for euros, or for nothing, is the same call.
-    expect(computeFinanceResult(profile, { currency: 'EUR' })).toEqual(german);
-    expect(computeFinanceResult(profile, {})).toEqual(german);
-  });
-});
-
-describe('computeDanishResult', () => {
   it('takes the price and cash from the profile and the home facts from the advert', () => {
     const result = computeDanishResult(household(), {
       saleTerms: { ownerCostMonthly: 3900, publicValuation: 2700000, landTaxPerMille: 5.7 },
@@ -130,13 +113,14 @@ describe('isDanishMarket / isDanishProfileComplete', () => {
   });
 });
 
-describe('validateProfile with Danish inputs', () => {
-  it('accepts a profile without a Danish block exactly as before', () => {
-    expect(validateProfile(household())).toBeNull();
+describe('validateDanishParams', () => {
+  it('accepts a profile without a Danish block', () => {
+    expect(validateDanishParams(undefined)).toBeNull();
+    expect(validateDanishParams(null)).toBeNull();
   });
 
   it('refuses a rate or amount that makes no sense', () => {
-    expect(validateProfile(household({ dk: { realkredit: { rate: 400 } } }))).toMatch(/between 0 and 100/);
-    expect(validateProfile(household({ dk: { lenderFees: -5 } }))).toMatch(/negative/);
+    expect(validateDanishParams({ realkredit: { rate: 400 } })).toMatch(/between 0 and 100/);
+    expect(validateDanishParams({ lenderFees: -5 })).toMatch(/negative/);
   });
 });

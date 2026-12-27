@@ -9,9 +9,10 @@
  * Almost every portal quotes a rent cold, which is why the renting ceilings are cold rents with the
  * Nebenkosten surcharge allowed for. Some quote it with the running charges in it instead - a French
  * rent "charges comprises", an immowelt Warmmiete - and such a rent is already what the household
- * pays, so the server judges it against the warm ceilings. The verdict arrives decided; what is left
- * for the browser is to quote the ceiling it was actually measured against, and to name the figure
- * for what it is. That is all this file does - no finance math lives in `ui/src`.
+ * pays, so the server judges it against the warm ceilings. So it does a cold rent whose advert states
+ * the charges beside it, once it has added them (the row's `chargesStated`). The verdict arrives
+ * decided; what is left for the browser is to quote the ceiling it was actually measured against, and
+ * to name the figure for what it is. That is all this file does - no finance math lives in `ui/src`.
  *
  * Kept free of React so a plain Node test can reach it.
  */
@@ -35,13 +36,18 @@ export function rentIncludesCharges(listing) {
  * The sentence a verdict explains itself with, and the ceiling that sentence quotes.
  *
  * @param {'affordable'|'stretch'|'unaffordable'} verdict
- * @param {{dealType?: ('rent'|'buy'|null), chargesIncluded?: boolean, currency?: string}} basis How the
- *   listing's price is meant, and what it is in. A purchase in kroner was judged by the Danish model, whose
- *   ceiling depends on the home's own ejerudgift, so its sentence quotes no figure.
+ * @param {{dealType?: ('rent'|'buy'|null), chargesIncluded?: boolean, chargesStated?: boolean, currency?: string}} basis
+ *   How the listing's price is meant: `chargesStated` where the server added the charges the advert states,
+ *   `currency` what it is in. A purchase in kroner was judged by the Danish model, whose ceiling depends on
+ *   the home's own ejerudgift, so its sentence quotes no figure.
  * @param {{buy: Object|null, rent: Object|null}|null|undefined} thresholds As `useFinanceProfile` returns them.
  * @returns {{key: string, limit: number|null}} A translation key taking `price`, and the figure for it.
  */
-export function verdictExplanation(verdict, { dealType, chargesIncluded = false, currency } = {}, thresholds) {
+export function verdictExplanation(
+  verdict,
+  { dealType, chargesIncluded = false, chargesStated = false, currency } = {},
+  thresholds,
+) {
   if (dealType !== 'rent' && currency === 'DKK') {
     return { key: `listings.affordabilityTooltipDk.${verdict}`, limit: null };
   }
@@ -51,6 +57,12 @@ export function verdictExplanation(verdict, { dealType, chargesIncluded = false,
   if (chargesIncluded) {
     return {
       key: `listings.rentInclChargesAffordabilityTooltip.${verdict}`,
+      limit: thresholds?.rent?.warmAffordable ?? null,
+    };
+  }
+  if (chargesStated) {
+    return {
+      key: `listings.rentStatedChargesAffordabilityTooltip.${verdict}`,
       limit: thresholds?.rent?.warmAffordable ?? null,
     };
   }

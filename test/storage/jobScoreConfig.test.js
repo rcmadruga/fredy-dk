@@ -8,16 +8,9 @@ import Database from 'better-sqlite3';
 import Fastify from 'fastify';
 
 import { up } from '../../lib/services/storage/migrations/sql/52.job-score-config.js';
+import { addUsers, createTestDb } from '../helpers/testDb.js';
 
 let db;
-
-vi.mock('../../lib/services/storage/SqliteConnection.js', () => ({
-  default: {
-    query: (sql, params = {}) => db.prepare(sql).all(params),
-    execute: (sql, params = {}) => db.prepare(sql).run(params),
-    withTransaction: (cb) => db.transaction(() => cb(db))(),
-  },
-}));
 
 vi.mock('../../lib/services/storage/settingsStorage.js', () => ({
   getSettings: async () => ({ demoMode: false }),
@@ -72,21 +65,8 @@ describe('score_config through jobStorage and POST /api/jobs', () => {
   let storage;
 
   beforeEach(async () => {
-    db = new Database(':memory:');
-    db.exec(JOBS_WITHOUT_SCORE);
-    up(db);
-    db.exec(`
-      CREATE TABLE configured_adapter (
-        id TEXT PRIMARY KEY, user_id TEXT NOT NULL, adapter_id TEXT NOT NULL, name TEXT NOT NULL,
-        fields TEXT NOT NULL DEFAULT '{}', visibility TEXT NOT NULL DEFAULT 'private',
-        created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
-      );
-      CREATE TABLE listings (job_id TEXT, is_active INTEGER, manually_deleted INTEGER,
-        rental_terms TEXT,
-        sale_terms TEXT,
-        added_manually INTEGER NOT NULL DEFAULT 0
-      );
-    `);
+    db = await createTestDb();
+    await addUsers('u1');
     storage = await import('../../lib/services/storage/jobStorage.js');
     const plugin = (await import('../../lib/api/routes/jobRouter.js')).default;
     app = Fastify();
@@ -99,7 +79,6 @@ describe('score_config through jobStorage and POST /api/jobs', () => {
 
   afterEach(async () => {
     await app.close();
-    db.close();
   });
 
   const payload = (over = {}) => ({
@@ -113,7 +92,7 @@ describe('score_config through jobStorage and POST /api/jobs', () => {
     ...over,
   });
   const post = (body) => app.inject({ method: 'POST', url: '/api/jobs', payload: body });
-  const stored = () => db.prepare(`SELECT score_config FROM jobs WHERE id = 'j1'`).get().score_config;
+  const stored = async () => (await db.get(`SELECT score_config FROM jobs WHERE id = 'j1'`)).score_config;
 
   const CONFIG = {
     groups: { money: 2, deal: 0 },
@@ -124,34 +103,34 @@ describe('score_config through jobStorage and POST /api/jobs', () => {
 
   it('stores the config and reads it back on all three read paths', async () => {
     expect((await post(payload({ scoreConfig: CONFIG }))).statusCode).toBe(200);
-    expect(JSON.parse(stored())).toEqual(CONFIG);
-    expect(storage.getJob('j1').scoreConfig).toEqual(CONFIG);
-    expect(storage.getJobs({ includeDisabled: true })[0].scoreConfig).toEqual(CONFIG);
-    expect(storage.queryJobs({ userId: 'u1' }).result[0].scoreConfig).toEqual(CONFIG);
+    expect(JSON.parse(await stored())).toEqual(CONFIG);
+    expect((await storage.getJob('j1')).scoreConfig).toEqual(CONFIG);
+    expect((await storage.getJobs({ includeDisabled: true }))[0].scoreConfig).toEqual(CONFIG);
+    expect((await storage.queryJobs({ userId: 'u1' })).result[0].scoreConfig).toEqual(CONFIG);
   });
 
   it('reads null for a job that never had one', async () => {
     await post(payload());
-    expect(stored()).toBeNull();
-    expect(storage.getJob('j1').scoreConfig).toBeNull();
+    expect(await stored()).toBeNull();
+    expect((await storage.getJob('j1')).scoreConfig).toBeNull();
   });
 
   it('keeps the config when an update does not mention it', async () => {
     await post(payload({ scoreConfig: CONFIG }));
     await post(payload({ name: 'Renamed' }));
-    expect(JSON.parse(stored())).toEqual(CONFIG);
-    expect(storage.getJob('j1').name).toBe('Renamed');
+    expect(JSON.parse(await stored())).toEqual(CONFIG);
+    expect((await storage.getJob('j1')).name).toBe('Renamed');
   });
 
   it('clears the config when the update sends null', async () => {
     await post(payload({ scoreConfig: CONFIG }));
     await post(payload({ scoreConfig: null }));
-    expect(stored()).toBeNull();
+    expect(await stored()).toBeNull();
   });
 
   it('stores an empty config as null', async () => {
     await post(payload({ scoreConfig: { groups: {}, metrics: {} } }));
-    expect(stored()).toBeNull();
+    expect(await stored()).toBeNull();
   });
 
   it('rejects an invalid config with 400 and writes nothing', async () => {
@@ -159,18 +138,18 @@ describe('score_config through jobStorage and POST /api/jobs', () => {
     expect(response.statusCode).toBe(400);
     expect(response.json().error).toContain('unknown metric "home.pool"');
     expect(response.json().error).toContain('scoreConfig.groups.money');
-    expect(db.prepare(`SELECT COUNT(1) AS c FROM jobs`).get().c).toBe(0);
+    expect((await db.get(`SELECT COUNT(1) AS c FROM jobs`)).c).toBe(0);
   });
 
   it('does not touch an existing config when a later update is rejected', async () => {
     await post(payload({ scoreConfig: CONFIG }));
     const response = await post(payload({ scoreConfig: 'nonsense' }));
     expect(response.statusCode).toBe(400);
-    expect(JSON.parse(stored())).toEqual(CONFIG);
+    expect(JSON.parse(await stored())).toEqual(CONFIG);
   });
 
-  it('upsertJob without a score config on insert stores null, and keeps an existing one on update', () => {
-    storage.upsertJob({
+  it('upsertJob without a score config on insert stores null, and keeps an existing one on update', async () => {
+    await storage.upsertJob({
       jobId: 'j1',
       userId: 'u1',
       name: 'A',
@@ -178,9 +157,9 @@ describe('score_config through jobStorage and POST /api/jobs', () => {
       notificationAdapter: [],
       scoreConfig: CONFIG,
     });
-    storage.upsertJob({ jobId: 'j1', userId: 'u1', name: 'B', provider: [], notificationAdapter: [] });
-    expect(storage.getJob('j1').scoreConfig).toEqual(CONFIG);
-    storage.upsertJob({
+    await storage.upsertJob({ jobId: 'j1', userId: 'u1', name: 'B', provider: [], notificationAdapter: [] });
+    expect((await storage.getJob('j1')).scoreConfig).toEqual(CONFIG);
+    await storage.upsertJob({
       jobId: 'j1',
       userId: 'u1',
       name: 'C',
@@ -188,6 +167,6 @@ describe('score_config through jobStorage and POST /api/jobs', () => {
       notificationAdapter: [],
       scoreConfig: null,
     });
-    expect(storage.getJob('j1').scoreConfig).toBeNull();
+    expect((await storage.getJob('j1')).scoreConfig).toBeNull();
   });
 });

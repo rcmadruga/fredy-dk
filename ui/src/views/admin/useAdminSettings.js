@@ -13,9 +13,6 @@ import { CONNECTIVITY_SOURCES } from '../../components/connectivity/connectivity
 
 /**
  * The fields the System page owns.
- *
- * `sqlitepath` is the odd one out: the backend routes it to conf/config.json rather than the
- * settings table. It travels in the same request regardless.
  * @type {string[]}
  */
 export const SYSTEM_FIELDS = [
@@ -25,7 +22,6 @@ export const SYSTEM_FIELDS = [
   'listingRetentionDays',
   'listingAttachmentMaxMb',
   'listingAttachmentMaxPerListing',
-  'sqlitepath',
   'analyticsEnabled',
   'demoMode',
   'proxyAuthEnabled',
@@ -68,6 +64,7 @@ export const EXECUTION_FIELDS = [
   'interval',
   'workingHours',
   'proxyUrl',
+  'browserCdpUrl',
   'priceTrackingEnabled',
   'priceCheckIntervalDays',
   'priceCheckLimitPerRun',
@@ -93,7 +90,6 @@ function toForm(settings) {
     listingRetentionDays: settings?.listingRetentionDays ?? 14,
     listingAttachmentMaxMb: settings?.listingAttachmentMaxMb ?? 10,
     listingAttachmentMaxPerListing: settings?.listingAttachmentMaxPerListing ?? 20,
-    sqlitepath: settings?.sqlitepath ?? '',
     analyticsEnabled: settings?.analyticsEnabled === true,
     demoMode: settings?.demoMode === true,
     proxyAuthEnabled: settings?.proxyAuthEnabled === true,
@@ -113,6 +109,7 @@ function toForm(settings) {
       timeZone: settings?.workingHours?.timeZone ?? null,
     },
     proxyUrl: settings?.proxyUrl ?? '',
+    browserCdpUrl: settings?.browserCdpUrl ?? '',
     priceTrackingEnabled: settings?.priceTrackingEnabled === true,
     priceCheckIntervalDays: settings?.priceCheckIntervalDays ?? 7,
     priceCheckLimitPerRun: settings?.priceCheckLimitPerRun ?? 100,
@@ -263,6 +260,7 @@ export function useAdminSettings(settings) {
         payload.priceCheckLimitPerRun = Number(form.priceCheckLimitPerRun);
         payload.priceChangeThresholdPercent = Number(form.priceChangeThresholdPercent);
         payload.proxyUrl = form.proxyUrl?.trim() ?? '';
+        payload.browserCdpUrl = form.browserCdpUrl?.trim() ?? '';
       }
 
       setSaving(fields);
@@ -306,9 +304,6 @@ export function useAdminSettings(settings) {
         () => {
           if (nullOrEmpty(form.port)) {
             return t('settings.toastPortEmpty');
-          }
-          if (nullOrEmpty(form.sqlitepath)) {
-            return t('settings.toastSqlitePathEmpty');
           }
           // A cleared field must not be sent: the backend would have to guess, and guessing on a
           // setting that drives an irreversible delete is the wrong default either way.

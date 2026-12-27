@@ -23,7 +23,7 @@ vi.mock('../../lib/utils.js', async (importOriginal) => ({
  * origin in the provider header). It also holds what must NOT come out: a withdrawn advert, and the
  * `similar_ads` shown under the results.
  *
- * Assertions are structural where the run could equally be a live one (`yarn test`), and exact only
+ * Assertions are structural where the run could equally be a live one (`pnpm test`), and exact only
  * for what the fixture fixes.
  */
 const TEST_TIMEOUT = 60_000;

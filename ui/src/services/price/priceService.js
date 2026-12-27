@@ -54,6 +54,19 @@ function currencyFormatter(locale, fractionDigits, currency) {
 }
 
 /**
+ * How a currency is written on its own in a language, for a unit next to an amount field: `€`,
+ * `CHF`, `zł`. Falls back to the code where the language has no symbol for it.
+ *
+ * @param {string} [locale='de-DE']
+ * @param {string} [currency='EUR'] ISO 4217 code.
+ * @returns {string}
+ */
+export const currencySymbol = (locale = DEFAULT_LOCALE, currency = DEFAULT_CURRENCY) =>
+  currencyFormatter(locale || DEFAULT_LOCALE, 0, currency)
+    .formatToParts(0)
+    .find((part) => part.type === 'currency')?.value ?? currency;
+
+/**
  * A price the way the reader's language writes one, grouping and currency symbol included:
  * `776.515 €` in German, `€776,515` in English.
  *

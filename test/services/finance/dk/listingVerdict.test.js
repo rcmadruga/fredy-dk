@@ -5,6 +5,7 @@
 
 import { describe, it, expect } from 'vitest';
 import {
+  danishBandFor,
   danishResultForListing,
   danishVerdictForListing,
   scoreDanishListing,
@@ -92,24 +93,26 @@ describe('scoreDanishListing', () => {
   });
 });
 
-describe('affordabilityBandFor with providers priced in kroner', () => {
-  it('is exactly what it was without any', () => {
-    expect(affordabilityBandFor('affordable', PROFILE)).toEqual(affordabilityBandFor('affordable', PROFILE, {}));
-    expect(affordabilityBandFor('affordable', PROFILE).dk).toBeUndefined();
-    expect(affordabilityBandFor('affordable', PROFILE, { dkkProviders: [] }).dk).toBeUndefined();
+describe('danishBandFor', () => {
+  it('is nothing without a provider priced in kroner, or for a band that does not exist', () => {
+    expect(danishBandFor('affordable', PROFILE, [])).toBeNull();
+    expect(danishBandFor('cheap', PROFILE, ['boligsiden'])).toBeNull();
   });
 
-  it('adds the Danish band beside the German windows', () => {
-    const band = affordabilityBandFor('stretch', PROFILE, { dkkProviders: ['boligsiden'] });
-    expect(band.buy).toEqual(affordabilityBandFor('stretch', PROFILE).buy);
-    expect(band.dk).toMatchObject({ band: 'stretch', providers: ['boligsiden'] });
+  it('names the band and the providers it judges', () => {
+    expect(danishBandFor('stretch', PROFILE, ['boligsiden'])).toMatchObject({
+      band: 'stretch',
+      providers: ['boligsiden'],
+    });
   });
 
   it('still filters when only the Danish half of the profile is there', () => {
     const danishOnly = { ...PROFILE, financing: { equity: 300000, market: 'dk' } };
     expect(affordabilityBandFor('affordable', danishOnly)).toBeNull();
-    const band = affordabilityBandFor('affordable', danishOnly, { dkkProviders: ['boligsiden'] });
-    expect(band.buy).toBeNull();
-    expect(band.dk.providers).toEqual(['boligsiden']);
+    expect(danishBandFor('affordable', danishOnly, ['boligsiden']).providers).toEqual(['boligsiden']);
+  });
+
+  it('is nothing when the profile is too thin for the Danish model', () => {
+    expect(danishBandFor('affordable', { ...PROFILE, livingCosts: null }, ['boligsiden'])).toBeNull();
   });
 });

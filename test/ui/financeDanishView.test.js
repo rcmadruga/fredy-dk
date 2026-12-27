@@ -32,9 +32,9 @@ describe('the buying tab has a Danish variant', () => {
   });
 
   it('opens on Denmark when it arrives from a home priced in kroner', () => {
-    expect(page).toMatch(/searchParams\.get\('market'\) === 'dk'/);
+    expect(page).toMatch(/prefillMarket = marketFromSearch\(searchParams\)/);
     expect(card).toMatch(/market=dk/);
-    expect(detail).toMatch(/&market=dk/);
+    expect(detail).toMatch(/&market=\$\{currencyOf\(listing\) === 'DKK' \? 'dk' : 'de'\}/);
   });
 
   it('holds no Danish arithmetic: it shows what the server calculated', () => {

@@ -108,6 +108,8 @@ const ListingsTable = ({
                     verdict={item.affordabilityVerdict}
                     dealType={item.dealType}
                     chargesIncluded={rentIncludesCharges(item)}
+                    chargesStated={item.chargesStated === true}
+                    financeCountry={item.financeCountry}
                     currency={currencyOf(item)}
                   />
                   <PriceChangeBadge

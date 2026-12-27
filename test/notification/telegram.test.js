@@ -79,6 +79,34 @@ const baseConfig = {
   fields: { token: 'TKN', chatId: '999' },
 };
 
+describe('telegram send() - HTML escaping', () => {
+  it('escapes quotes so a scraped link cannot close the href attribute', async () => {
+    mockNodeFetch.mockResolvedValueOnce(jsonOk());
+
+    await send({
+      serviceName: 'immowelt',
+      newListings: [
+        {
+          id: 'a',
+          title: `Tom's "flat"`,
+          link: "https://example.com/a'><b>x</b>",
+          address: 'Addr',
+          price: '500€',
+          size: '50m²',
+        },
+      ],
+      notificationConfig: [baseConfig],
+      jobKey: 'Berlin',
+    });
+
+    const [, opts] = mockNodeFetch.mock.calls[0];
+    const body = JSON.parse(opts.body);
+    const html = body.text ?? body.caption;
+    expect(html).toContain("<a href='https://example.com/a&#39;&gt;&lt;b&gt;x&lt;/b&gt;'>");
+    expect(html).toContain('Tom&#39;s &quot;flat&quot;');
+  });
+});
+
 describe('telegram send() - HTTP URL path (default for .jpg / .png)', () => {
   it('POSTs JSON to sendPhoto for a .jpg image URL', async () => {
     mockNodeFetch.mockResolvedValueOnce(jsonOk());
@@ -394,26 +422,26 @@ describe('telegram send() - multiple chat IDs', () => {
 });
 
 describe('telegram send() - config validation', () => {
-  it('throws when telegram adapter config is missing', () => {
-    expect(() =>
+  it('throws when telegram adapter config is missing', async () => {
+    await expect(
       send({
         serviceName: 's',
         newListings: [],
         notificationConfig: [],
         jobKey: 'k',
       }),
-    ).toThrow(/configuration missing/);
+    ).rejects.toThrow(/configuration missing/);
   });
 
-  it('throws when token or chatId is missing', () => {
-    expect(() =>
+  it('throws when token or chatId is missing', async () => {
+    await expect(
       send({
         serviceName: 's',
         newListings: [],
         notificationConfig: [{ id: 'telegram', fields: { token: '' } }],
         jobKey: 'k',
       }),
-    ).toThrow(/token.*chatId/);
+    ).rejects.toThrow(/token.*chatId/);
   });
 });
 
