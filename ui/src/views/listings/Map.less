@@ -45,20 +45,6 @@
 }
 
 /*
- * The panel folded on a phone (see MapFilterPanel.jsx): a chip in the panel's own corner instead of
- * a column as wide as the map. Unfolded it is the ordinary panel again, which covers the map - but
- * only once somebody has asked for it.
- *
- * Two classes, because `.map-panel` gets its width from the map component's stylesheet, and which
- * of the two files the bundle puts last is not something to lean on.
- */
-.map-panel.map-panel--folded {
-  width: auto;
-  padding: @space-1 @space-2 @space-1 @space-4;
-  border-radius: @radius-pill;
-}
-
-/*
  * The travel time filter is two fields, the address and the minutes. Beside its label they left the
  * address a box too narrow to read, so this row puts the label on top and gives them the full width.
  * Two classes for the same reason as the folded panel above.
@@ -67,48 +53,6 @@
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
-}
-
-/*
- * The heading, now a button: the same line of type, pressable. In the text colour, because on a
- * phone this is the one control on the map that says where the filters went.
- */
-.map-panel__foldToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: @space-2;
-  min-height: @control-sm;
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  color: @color-text;
-  cursor: pointer;
-
-  &:hover {
-    color: @color-text;
-  }
-
-  &:focus-visible {
-    outline: 2px solid @color-info;
-    outline-offset: 2px;
-    border-radius: @radius-chip;
-  }
-}
-
-.map-panel__foldChevron {
-  color: @color-muted;
-  transition: transform @transition-fast;
-
-  [aria-expanded='true'] > & {
-    transform: rotate(180deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .map-panel__foldChevron {
-    transition: none;
-  }
 }
 
 .map-popup-content {

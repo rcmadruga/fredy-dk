@@ -2040,6 +2040,7 @@
   "listings.filterMoveInChipRange": "Müsait {{from}} - {{to}}",
   "listings.filterMoveInChipFrom": "{{from}} tarihinden itibaren müsait",
   "listings.filterMoveInChipTo": "{{to}} tarihine kadar müsait",
+  "map.groupDenmark": "Danimarka",
   "map.groupSchools": "Okullar",
   "map.groupKommune": "Kommune",
   "map.groupGroceries": "Marketler",

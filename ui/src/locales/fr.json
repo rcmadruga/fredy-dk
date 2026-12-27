@@ -2079,6 +2079,7 @@
   "listings.filterMoveInChipRange": "Libre {{from}} - {{to}}",
   "listings.filterMoveInChipFrom": "Libre dès {{from}}",
   "listings.filterMoveInChipTo": "Libre avant le {{to}}",
+  "map.groupDenmark": "Danemark",
   "map.groupSchools": "Écoles",
   "map.groupKommune": "Commune",
   "map.groupGroceries": "Supermarchés",
