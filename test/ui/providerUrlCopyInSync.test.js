@@ -56,6 +56,20 @@ const MULTI_HOST_URLS = [
   'https://www.immowelt.at.evil.example/liste',
 ];
 
+/** A portal searched through an API host, where `searchHosts` replaces `baseUrl`. The lib copy once lacked it. */
+const API_HOST = {
+  id: 'boligsiden',
+  name: 'Boligsiden',
+  baseUrl: 'https://www.boligsiden.dk/',
+  searchHosts: ['api.boligsiden.dk'],
+};
+
+const API_HOST_URLS = [
+  'https://api.boligsiden.dk/search/cases?zipCodes=5000',
+  'https://api.boligsiden.dk/',
+  'https://www.boligsiden.dk/tilsalg',
+];
+
 const URLS = [
   'https://www.immobilienscout24.de/Suche/de/nordrhein-westfalen/koeln/wohnung-mieten',
   // Right host, but nothing past it: the homepage, in its four spellings.
@@ -101,6 +115,11 @@ describe('provider URL validation stays in sync between the frontend copy and li
 
   it.each(MULTI_HOST_URLS)('agrees on %s for a provider declaring several hosts', (url) => {
     expect(frontendValidate(url, MULTI_HOST)).toEqual(backendValidate(url, MULTI_HOST));
+  });
+
+  it.each(API_HOST_URLS)('agrees on %s for a provider declaring a search host', (url) => {
+    expect(frontendValidate(url, API_HOST)).toEqual(backendValidate(url, API_HOST));
+    expect(frontendResolve(url, [API_HOST])).toBe(backendResolve(url, [API_HOST]));
   });
 
   it('accepts every declared host of a multi-country portal, and nothing else', () => {
