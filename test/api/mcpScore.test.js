@@ -37,6 +37,7 @@ import { getListingById, queryListings } from '../../lib/services/storage/listin
 import { getJobsForScoring } from '../../lib/services/storage/jobStorage.js';
 import { createMcpServer } from '../../lib/mcp/mcpAdapter.js';
 import { formatScore, normalizeGetListing, normalizeListListings } from '../../lib/mcp/mcpNormalizer.js';
+import { createTestDb } from '../helpers/testDb.js';
 import { scoreListing } from '../../lib/services/score/score.js';
 
 const textOf = (result) => result.content.map((part) => part.text).join('\n');
@@ -59,6 +60,7 @@ const row = (id, extra = {}) => ({
   dealType: 'rent',
   price: 900,
   size: 60,
+  rooms: 2,
   price_per_sqm: 15,
   is_active: 1,
   created_at: 1700000000000,
@@ -75,7 +77,8 @@ const JOB = (config = null) => ({
   scoreConfig: config,
 });
 
-beforeEach(() => {
+beforeEach(async () => {
+  await createTestDb();
   vi.clearAllMocks();
   getJobsForScoring.mockReturnValue(new Map([['job-1', JOB()]]));
 });
@@ -136,14 +139,14 @@ describe('normalizers', () => {
       normalizeListListings({ totalNumber: 1, page: 1, result: [{ ...row('a'), score }] }, { page: 1, pageSize: 50 }),
     );
     expect(md).toContain('| Score |');
-    expect(md).toContain(`| 60 | ${Math.round(score.total)} |`);
+    expect(md).toContain(`| 60 | 2 | ${Math.round(score.total)} |`);
   });
 
   it('shows a dash for a listing without a score', () => {
     const md = textOf(
       normalizeListListings({ totalNumber: 1, page: 1, result: [row('a')] }, { page: 1, pageSize: 50 }),
     );
-    expect(md).toMatch(/\| 60 \| – \|/);
+    expect(md).toMatch(/\| 60 \| 2 \| – \|/);
   });
 
   it('puts the score section at the end of the listing details', () => {
@@ -164,7 +167,7 @@ describe('list_listings', () => {
     const md = textOf(await callTool('list_listings', {}));
 
     expect(md).toContain('| Score |');
-    expect(md).not.toMatch(/\| 60 \| – \|/);
+    expect(md).not.toMatch(/\| 60 \| 2 \| – \|/);
     expect(getJobsForScoring).toHaveBeenCalledTimes(1);
   });
 
@@ -175,7 +178,7 @@ describe('list_listings', () => {
     });
     const md = textOf(await callTool('list_listings', {}));
     expect(md).toContain('Listing a');
-    expect(md).toMatch(/\| 60 \| – \|/);
+    expect(md).toMatch(/\| 60 \| 2 \| – \|/);
   });
 });
 

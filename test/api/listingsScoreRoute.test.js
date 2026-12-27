@@ -11,6 +11,7 @@ import Fastify from 'fastify';
 vi.mock('../../lib/services/storage/listingsStorage.js', () => ({
   queryListings: vi.fn(),
   getAvailableProviders: vi.fn(() => []),
+  getListingCurrencies: vi.fn(() => []),
   getListingsForMap: vi.fn(() => []),
   getListingById: vi.fn(),
   getPricePerSqmByJob: vi.fn(() => new Map()),

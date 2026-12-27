@@ -292,14 +292,13 @@ export default function MapView() {
     // pins are only rebuilt once the thumb is let go.
     const min = filterRange[0];
     const max = filterRange[1] && filterRange[1] > 0 ? filterRange[1] : getMaxPrice();
-    const narrowed = min > 0 || max < getMaxPrice();
 
-    // A listing without a price passes while the slider is untouched. It used to be dropped here
-    // whatever the slider said, so the map showed fewer listings than the overview with no filter at
-    // all. Once the range is narrowed it cannot say whether the listing is inside it, and drops out.
+    // A listing without a price ("on request") only drops out once a price limit is set; without
+    // one it has nothing to fail, and hiding it always left it off the map with no filter active.
     // Across currencies a price bound means nothing (see `mixedCurrencies`), so it hides no pin.
-    return listings.filter((listing) =>
-      mixedCurrencies || !narrowed ? true : listing.price && listing.price >= min && listing.price <= max,
+    const priceLimited = urlPriceMin != null || urlPriceMax != null;
+    return listings.filter(
+      (listing) => mixedCurrencies || (listing.price ? listing.price >= min && listing.price <= max : !priceLimited),
     );
   };
 
@@ -832,6 +831,7 @@ export default function MapView() {
           onClose={() => setFiltersOpen(false)}
           values={urlState}
           onChange={setValues}
+          currencies={currencies}
         />
 
         <ListingDeletionModal

@@ -10,22 +10,24 @@ vi.mock('../../lib/services/storage/settingsStorage.js', () => ({ getUserSetting
 
 const { normalizeListingFilters } = await import('../../lib/api/listingFilterQuery.js');
 
-const filtersOf = (source) => normalizeListingFilters(source, { userId: 'u', isAdmin: false }).filters;
+const filtersOf = async (source) => (await normalizeListingFilters(source, { userId: 'u', isAdmin: false })).filters;
 
 describe('normalizeListingFilters, the move-in window', () => {
-  it('passes real dates and the dated-only flag through', () => {
-    expect(filtersOf({ moveInFrom: '2027-01-01', moveInTo: '2027-03-31', moveInDatedOnly: 'true' })).toMatchObject({
+  it('passes real dates and the dated-only flag through', async () => {
+    expect(
+      await filtersOf({ moveInFrom: '2027-01-01', moveInTo: '2027-03-31', moveInDatedOnly: 'true' }),
+    ).toMatchObject({
       moveInFrom: '2027-01-01',
       moveInTo: '2027-03-31',
       moveInDatedOnly: true,
     });
   });
 
-  it('takes the date part of a timestamp', () => {
-    expect(filtersOf({ moveInFrom: '2027-01-01T00:00:00Z' }).moveInFrom).toBe('2027-01-01');
+  it('takes the date part of a timestamp', async () => {
+    expect((await filtersOf({ moveInFrom: '2027-01-01T00:00:00Z' })).moveInFrom).toBe('2027-01-01');
   });
 
-  it('ignores anything that is not a real calendar date, so a hand-edited URL filters nothing', () => {
+  it('ignores anything that is not a real calendar date, so a hand-edited URL filters nothing', async () => {
     for (const bad of [
       '2027-02-30',
       'tomorrow',
@@ -35,15 +37,15 @@ describe('normalizeListingFilters, the move-in window', () => {
       null,
       undefined,
     ]) {
-      const filters = filtersOf({ moveInFrom: bad, moveInTo: bad });
+      const filters = await filtersOf({ moveInFrom: bad, moveInTo: bad });
 
       expect(filters.moveInFrom, String(bad)).toBeNull();
       expect(filters.moveInTo, String(bad)).toBeNull();
     }
   });
 
-  it('is off unless asked for', () => {
-    const filters = filtersOf({});
+  it('is off unless asked for', async () => {
+    const filters = await filtersOf({});
 
     expect(filters).toMatchObject({ moveInFrom: null, moveInTo: null, moveInDatedOnly: false });
   });

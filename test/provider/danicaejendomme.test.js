@@ -20,7 +20,7 @@ const provider = await import('../../lib/provider/danicaejendomme.js');
 /**
  * Danica Ejendomme, read through the JSON API behind its own vacancy search. The fixture is a real
  * recording of that API's answer for vacant homes ("Til leje"): five of them, none with a deposit, a
- * date or utilities filled in. The same file runs against the live API under `yarn test`, so the
+ * date or utilities filled in. The same file runs against the live API under `pnpm test`, so the
  * assertions on the run are structural.
  */
 const TEST_TIMEOUT = 60_000;

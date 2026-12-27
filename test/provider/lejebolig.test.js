@@ -18,8 +18,8 @@ import * as provider from '../../lib/provider/lejebolig.js';
  * The site serves plain server-rendered HTML with no bot wall, so unlike idealista.test.js this
  * needs no browser: a bare `fetch()` is exactly what `getListings` does at runtime too.
  *
- * Assertions are structural, because the same file runs against the fixture (`yarn test:offline`)
- * and against the live site (`yarn test`).
+ * Assertions are structural, because the same file runs against the fixture (`pnpm test:offline`)
+ * and against the live site (`pnpm test`).
  */
 const TEST_TIMEOUT = 60_000;
 const FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'testFixtures');
@@ -110,7 +110,7 @@ describe('#lejebolig search page parsing', () => {
 
 /**
  * `fetchDetails` reads a listing's own page - the description and full address the search card
- * never carries (see the file header). The same file runs against the fixture and, on `yarn test`,
+ * never carries (see the file header). The same file runs against the fixture and, on `pnpm test`,
  * the live page for the exact listing the fixture was recorded from - both answer the same way.
  */
 describe('#lejebolig fetchDetails', () => {

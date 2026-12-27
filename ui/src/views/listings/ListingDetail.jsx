@@ -94,11 +94,20 @@ export default function ListingDetail() {
   const { listingId } = useParams();
   const navigate = useNavigate();
   const actions = useActions();
-  const { isComplete: buyComplete, rentComplete, thresholds: financeThresholds } = useFinanceProfile();
+  const {
+    isComplete: calculatorComplete,
+    completeByCountry,
+    rentComplete,
+    thresholds: calculatorThresholds,
+    thresholdsByCountry,
+  } = useFinanceProfile();
   const listing = useSelector((state) => state.listingsData.currentListing);
   // One request for the financing card and the sale card, which both read it.
   const finance = useListingFinance(listing);
   const currencyOf = useCurrencyOf();
+  // The ceilings and the completeness of the listing's own country, which its verdict was judged with.
+  const financeThresholds = thresholdsByCountry?.[listing?.financeCountry] ?? calculatorThresholds;
+  const buyComplete = completeByCountry?.[listing?.financeCountry] ?? calculatorComplete;
   const userSettings = useSelector((state) => state.userSettings.settings);
   const connectivityEnabled = useSelector((state) => state.generalSettings.settings?.connectivityEnabled === true);
   const pois = useSelector((state) => state.tracking.pois);
@@ -665,7 +674,7 @@ export default function ListingDetail() {
                       navigate(
                         isRental
                           ? '/finance'
-                          : `/finance?dealType=buy${currencyOf(listing) === 'DKK' ? '&market=dk' : ''}&price=${listing.price}&listingId=${listing.id}`,
+                          : `/finance?dealType=buy&market=${currencyOf(listing) === 'DKK' ? 'dk' : 'de'}&price=${listing.price}&listingId=${listing.id}`,
                       )
                     }
                   >

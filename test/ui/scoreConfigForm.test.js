@@ -102,6 +102,6 @@ describe('ScoreConfig', () => {
   it('is wired into the job form, which saves what it holds', () => {
     const form = fs.readFileSync(path.join(here, '../../ui/src/views/jobs/mutation/JobMutation.jsx'), 'utf-8');
     expect(form).toContain('<ScoreConfig value={scoreConfig} onChange={setScoreConfig} dealType={dealType} />');
-    expect(form).toMatch(/commuteFilter,\s+scoreConfig,\s+dealType,/);
+    expect(form).toMatch(/commuteFilter,\s+scoreConfig,\s+marketFilter,/);
   });
 });

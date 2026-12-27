@@ -27,6 +27,8 @@ import {
   FILTER_URL_STATE,
   QUICK_FILTERS,
   quickFilterKeys,
+  hasMoneyBound,
+  CURRENCY_KEY,
 } from '../../services/listings/listingFilters.js';
 import ListingsGrid from '../grid/listings/ListingsGrid.jsx';
 import ListingsTable from '../table/ListingsTable.jsx';
@@ -285,6 +287,25 @@ const ListingsOverview = ({ onAddListing } = {}) => {
   // repeat them.
   const shownAsQuickFilter = quickFilterKeys(values);
 
+  const currencies = listingsData?.currencies ?? [];
+  // A price bound without a currency: a link made by hand, or a bound set while nothing in view had
+  // a price. Its chip already writes it in the most common currency of the selection, so the request
+  // takes that one on too, rather than being refused once the selection spans several.
+  const lacksCurrency = hasMoneyBound(values) && values[CURRENCY_KEY] == null;
+  const fallbackCurrency = currencies[0] ?? null;
+  useEffect(() => {
+    if (lacksCurrency && fallbackCurrency != null) {
+      setValues({ [CURRENCY_KEY]: fallbackCurrency });
+    }
+  }, [lacksCurrency, fallbackCurrency]);
+  const activeChips = describeActiveFilters(values, { t, jobs, providers, locale, currencies });
+  // What the bulk delete acts on, said in full: every filter, the quick ones too, and the search
+  // text, which narrows the set as much as any of them and has no chip of its own.
+  const deletionChips = [
+    ...(freeTextFilter ? [{ key: 'q', label: t('listings.filterSearchChip', { query: freeTextFilter }) }] : []),
+    ...activeChips,
+  ];
+
   return (
     <div className="listingsOverview">
       <div className="listingsOverview__toolbar">
@@ -319,6 +340,7 @@ const ListingsOverview = ({ onAddListing } = {}) => {
             <Select.Option value="published_at">{t('listings.sortByListingDate')}</Select.Option>
             <Select.Option value="created_at">{t('listings.sortByDateAdded')}</Select.Option>
             <Select.Option value="price">{t('listings.sortByPrice')}</Select.Option>
+            <Select.Option value="price_per_sqm">{t('listings.sortByPricePerSqm')}</Select.Option>
             <Select.Option value="provider">{t('listings.sortByProvider')}</Select.Option>
           </FilterSelect>
 
@@ -398,10 +420,8 @@ const ListingsOverview = ({ onAddListing } = {}) => {
         </div>
 
         <ActiveFilterChips
-          chips={describeActiveFilters(values, { t, jobs, providers, locale }).filter(
-            (chip) => !shownAsQuickFilter.has(chip.key),
-          )}
-          onRemove={(key) => setValues(clearFilter(key))}
+          chips={activeChips.filter((chip) => !shownAsQuickFilter.has(chip.key))}
+          onRemove={(key) => setValues(clearFilter(key, values))}
           onClearAll={() => setValues(clearAllFilters())}
         />
       </div>
@@ -412,6 +432,7 @@ const ListingsOverview = ({ onAddListing } = {}) => {
         values={values}
         onChange={setValues}
         availableProviders={listingsData?.availableProviders}
+        currencies={currencies}
       />
 
       {newAvailableCount > 0 && (
@@ -516,6 +537,7 @@ const ListingsOverview = ({ onAddListing } = {}) => {
             ? t('listings.bulkDeleteHiddenMessage', { count: listingsData?.totalNumber || 0 })
             : t('listings.bulkDeleteMessage', { count: listingsData?.totalNumber || 0 })
         }
+        filters={deletionChips}
         onConfirm={confirmBulkDeletion}
         onCancel={() => setBulkDeleteVisible(false)}
       />

@@ -12,7 +12,7 @@
  *
  * It has to run where a browser works (the LXC's container), and `tools/` is not part of the image,
  * so it is fed to node on stdin from the checkout; the container's working directory is what lets
- * `cloakbrowser` resolve:
+ * Fredy's own extractor module resolve:
  *
  *   docker exec -i -w /fredy fredy-new node --input-type=module - <url> [<url>...] \
  *     < ~/fredy-dk/tools/deploy/browser-probe.mjs
@@ -34,6 +34,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 import * as cheerio from 'cheerio';
 
 /** A link to one advert: BoligPortal writes `...-id-5670816`, others `/id-123` or `/annonce/123`. */
@@ -168,7 +169,9 @@ if (urls.length === 0) {
   process.exit(2);
 }
 
-const { launch } = await import('cloakbrowser/puppeteer');
+// Resolved from the working directory, not from this file: the script arrives on stdin.
+const extractor = pathToFileURL(path.resolve('lib/services/extractor/puppeteerExtractor.js')).href;
+const { launchBrowser, closeBrowser } = await import(extractor);
 if (dryRun) {
   console.log(`dry run ok: ${urls.length} url(s), wait ${waitSeconds}s, browser library resolved`);
   process.exit(0);
@@ -182,24 +185,8 @@ const slug = (url) =>
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-// The same launch settings the extractor uses (lib/services/extractor/puppeteerExtractor.js), so a
-// pass here means a pass there.
-const browser = await launch({
-  headless: true,
-  humanize: true,
-  locale: 'da-DK',
-  timezone: 'Europe/Copenhagen',
-  args: [
-    '--no-sandbox',
-    '--disable-setuid-sandbox',
-    '--disable-dev-shm-usage',
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--ignore-certificate-errors',
-    '--no-zygote',
-    '--window-size=1366,900',
-  ],
-});
+// The extractor's own launch, so a pass here means a pass there.
+const browser = await launchBrowser(urls[0], {});
 
 let exitCode = 0;
 try {
@@ -293,6 +280,6 @@ try {
     await page.close();
   }
 } finally {
-  await browser.close();
+  await closeBrowser(browser);
 }
 process.exit(exitCode);

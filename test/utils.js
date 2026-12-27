@@ -59,11 +59,11 @@ vi.mock('../lib/services/boligportal/boligportalSearch.js', async (importOrigina
   return { ...actual, fetchSearchHtml: async (url) => readFixture(url) };
 });
 
-// Immowelt and SeLoger talk to their shared search BFF from inside the browser page (the only
-// place a DataDome cookie is worth anything), so neither the extractor mock nor the fetch mock above
-// can intercept it. The transport module is swapped out wholesale instead, serving the recording of
-// whichever provider the request's site - or the exposé link's site - belongs to. A link on no site
-// of the platform gets nothing, exactly as production fetches nothing for it.
+// Immowelt and SeLoger read their shared result page and search BFF from inside the browser page
+// (the only place a DataDome cookie is worth anything), so neither the extractor mock nor the fetch
+// mock above can intercept it. The transport module is swapped out wholesale instead, serving the
+// recording of whichever provider the request's site - or the exposé link's site - belongs to. A
+// link on no site of the platform gets nothing, exactly as production fetches nothing for it.
 vi.mock('../lib/services/immowelt/immoweltBff.js', async (importOriginal) => {
   if (process.env.TEST_MODE !== 'offline') {
     return importOriginal();
@@ -73,6 +73,7 @@ vi.mock('../lib/services/immowelt/immoweltBff.js', async (importOriginal) => {
   return {
     IMMOWELT_ORIGIN: 'https://www.immowelt.de',
     searchClassifieds: async (_browser, _request, site) => (await readClassifiedFixtures(site?.provider)).classifieds,
+    fetchResultPageHtml: async (_browser, _url, site) => (await readClassifiedFixtures(site?.provider)).resultPageHtml,
     fetchExposeHtml: async (_browser, link) => {
       const site = siteOf(link);
       return site == null ? null : (await readClassifiedFixtures(site.provider)).detailHtml;

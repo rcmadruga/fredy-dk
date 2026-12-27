@@ -13,8 +13,8 @@ import * as provider from '../../lib/provider/boligsiden.js';
  * because the site itself sits behind a Cloudflare challenge a plain request never clears, while its
  * own api.boligsiden.dk answers without one.
  *
- * Assertions are structural, because the same file runs against the fixture (`yarn test:offline`)
- * and against the live API (`yarn test`).
+ * Assertions are structural, because the same file runs against the fixture (`pnpm test:offline`)
+ * and against the live API (`pnpm test`).
  */
 const TEST_TIMEOUT = 120_000;
 
