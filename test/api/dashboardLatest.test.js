@@ -55,6 +55,7 @@ describe('the dashboard listing reads', () => {
         rent_radius_km REAL,
         created_at INTEGER,
         manually_deleted INTEGER DEFAULT 0,
+        outside_filter TEXT,
         is_active INTEGER DEFAULT 1
       );
     `);

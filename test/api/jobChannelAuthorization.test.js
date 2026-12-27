@@ -61,7 +61,7 @@ describe('POST /api/jobs channel authorisation', () => {
         shared_with_user TEXT DEFAULT '[]',
         spatial_filter TEXT,
         spec_filter TEXT,
-        commute_filter TEXT, market_filter TEXT, price_change_threshold REAL, paging TEXT, score_config TEXT,
+        commute_filter TEXT, market_filter TEXT, price_change_threshold REAL, paging TEXT, explore_margin TEXT, score_config TEXT,
         deal_type TEXT,
         last_run_at INTEGER
       );
@@ -72,7 +72,7 @@ describe('POST /api/jobs channel authorisation', () => {
       );
       -- jobStorage.getJob()'s SELECT correlates a listing count against this table.
       CREATE TABLE listings (
-        job_id TEXT, is_active INTEGER, manually_deleted INTEGER
+        job_id TEXT, is_active INTEGER, manually_deleted INTEGER, outside_filter TEXT
       );
     `);
     storage = await import('../../lib/services/storage/configuredAdapterStorage.js');

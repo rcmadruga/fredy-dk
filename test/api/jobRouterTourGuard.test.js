@@ -33,14 +33,14 @@ describe('job routes and the onboarding tour', () => {
       CREATE TABLE jobs (
         id TEXT PRIMARY KEY, user_id TEXT, enabled INTEGER DEFAULT 1, name TEXT, blacklist TEXT, provider TEXT,
         notification_adapter TEXT, shared_with_user TEXT DEFAULT '[]', spatial_filter TEXT, spec_filter TEXT,
-        commute_filter TEXT, market_filter TEXT, price_change_threshold REAL, paging TEXT, score_config TEXT, deal_type TEXT, last_run_at INTEGER, excluded_locations TEXT NOT NULL DEFAULT '[]'
+        commute_filter TEXT, market_filter TEXT, price_change_threshold REAL, paging TEXT, explore_margin TEXT, score_config TEXT, deal_type TEXT, last_run_at INTEGER, excluded_locations TEXT NOT NULL DEFAULT '[]'
       );
       CREATE TABLE configured_adapter (
         id TEXT PRIMARY KEY, user_id TEXT NOT NULL, adapter_id TEXT NOT NULL, name TEXT NOT NULL,
         fields TEXT NOT NULL DEFAULT '{}', visibility TEXT NOT NULL DEFAULT 'private',
         created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
       );
-      CREATE TABLE listings (job_id TEXT, is_active INTEGER, manually_deleted INTEGER);
+      CREATE TABLE listings (job_id TEXT, is_active INTEGER, manually_deleted INTEGER, outside_filter TEXT);
     `);
     const plugin = (await import('../../lib/api/routes/jobRouter.js')).default;
     app = Fastify();
