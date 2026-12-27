@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { Badge } from '@douyinfe/semi-ui-19';
 import { IconChevronDown } from '@douyinfe/semi-icons';
+import './MapFilterPanel.less';
 
 /**
  * The map view's one panel, folded behind its own heading on a phone.

@@ -17,6 +17,7 @@ import { DEFAULT_SCHOOL_FILTERS, sanitizeSchoolFilters } from '../../ui/src/comp
 vi.mock('@douyinfe/semi-ui-19', async () => {
   const { createElement: h } = await import('react');
   return {
+    Badge: () => h('span', null),
     Button: ({ children }) => h('button', null, children),
     Checkbox: ({ checked, children }) =>
       h('label', null, h('input', { type: 'checkbox', checked, readOnly: true }), children),
@@ -34,6 +35,9 @@ vi.mock('@douyinfe/semi-ui-19', async () => {
     Typography: { Text: ({ children }) => h('span', null, children) },
   };
 });
+
+// Its CommonJS build requires stylesheets, which Node cannot load.
+vi.mock('@douyinfe/semi-icons', () => ({ IconChevronDown: () => null }));
 
 const counts = { netto: 3, rema: 2, foetex: 0, bilka: 0, coop: 1, lidl: 0, aldi: 0, meny: 0, other: 4 };
 
@@ -91,12 +95,13 @@ describe('GroceryPanel', () => {
 });
 
 describe('DenmarkPanel', () => {
-  it('has the SCHOOLS, KOMMUNE, GROCERIES and JOBS groups, in that order', () => {
-    const html = renderToStaticMarkup(
+  const renderPanel = (props = {}) =>
+    renderToStaticMarkup(
       createElement(
         I18nProvider,
         { language: 'en' },
         createElement(DenmarkPanel, {
+          ...props,
           taxLayer: false,
           onTaxLayerChange: () => {},
           status: 'ready',
@@ -131,10 +136,23 @@ describe('DenmarkPanel', () => {
         }),
       ),
     );
+
+  it('has the SCHOOLS, KOMMUNE, GROCERIES and JOBS groups, in that order', () => {
+    const html = renderPanel();
     const at = (heading) => html.indexOf(`>${heading}<`);
     expect(at('Schools')).toBeGreaterThan(-1);
     expect(at('Schools')).toBeLessThan(at('Kommune'));
     expect(at('Kommune')).toBeLessThan(at('Groceries'));
     expect(at('Groceries')).toBeLessThan(at('Jobs'));
+    expect(html).not.toContain('map-panel__foldToggle');
+  });
+
+  it('starts folded behind its own heading on a phone, so it does not cover the map', () => {
+    const html = renderPanel({ foldable: true });
+    expect(html).toContain('map-panel--folded');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('Denmark');
+    expect(html).not.toContain('Schools');
+    expect(html).not.toContain('role="switch"');
   });
 });
