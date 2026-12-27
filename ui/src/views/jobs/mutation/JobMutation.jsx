@@ -13,6 +13,7 @@ import ProviderMutator from './components/provider/ProviderMutator';
 import AreaFilter from './components/areaFilter/AreaFilter';
 import CommuteFilter from './components/CommuteFilter.jsx';
 import ScoreConfig from './components/ScoreConfig.jsx';
+import RadarConfig from './components/RadarConfig.jsx';
 import MarketFilter from './components/MarketFilter.jsx';
 import PagingSettings from './components/PagingSettings.jsx';
 import WordListInput from './components/WordListInput.jsx';
@@ -136,6 +137,8 @@ function JobMutator({ source }) {
   const shareableUserList = useSelector((state) => state.jobsData.shareableUserList);
   const allChannels = useSelector((state) => state.notificationChannels.channels);
   const providerMetadata = useSelector((state) => state.provider);
+  // Only admins are served the setting, so for everybody else it is unknown rather than off.
+  const priceChecksOff = useSelector((state) => state.generalSettings.settings?.priceTrackingEnabled) === false;
   const location = useLocation();
   const sourceJob = source.job;
   const isEdit = source.mode === 'edit';
@@ -158,6 +161,7 @@ function JobMutator({ source }) {
   const defaultScoreConfig = sourceJob?.scoreConfig || null;
   const defaultMarketFilter = sourceJob?.marketFilter || null;
   const defaultPriceChangeThreshold = sourceJob?.priceChangeThreshold ?? null;
+  const defaultRadarConfig = sourceJob?.radarConfig ?? null;
   const defaultPaging = sourceJob?.paging ?? null;
   // Deliberately not defaulted for a new job: the user has to say what they are looking for,
   // because it decides which half of their finance profile applies to everything this job finds.
@@ -180,6 +184,7 @@ function JobMutator({ source }) {
   const [scoreConfig, setScoreConfig] = useState(defaultScoreConfig);
   const [marketFilter, setMarketFilter] = useState(defaultMarketFilter);
   const [priceChangeThreshold, setPriceChangeThreshold] = useState(defaultPriceChangeThreshold);
+  const [radarConfig, setRadarConfig] = useState(defaultRadarConfig);
   const [paging, setPaging] = useState(defaultPaging);
   const [dealType, setDealType] = useState(defaultDealType);
   /** Whether the value in the deal type field was guessed rather than chosen. */
@@ -265,6 +270,7 @@ function JobMutator({ source }) {
     if (draft.scoreConfig !== undefined) setScoreConfig(draft.scoreConfig);
     if (draft.marketFilter !== undefined) setMarketFilter(draft.marketFilter);
     if (draft.priceChangeThreshold !== undefined) setPriceChangeThreshold(draft.priceChangeThreshold);
+    if (draft.radarConfig !== undefined) setRadarConfig(draft.radarConfig);
     if (draft.paging !== undefined) setPaging(draft.paging);
     setDraftRestored(true);
   }, [draftId]);
@@ -288,6 +294,7 @@ function JobMutator({ source }) {
       scoreConfig,
       marketFilter,
       priceChangeThreshold,
+      radarConfig,
       paging,
     };
     // A stored job always "has content", so without this every visit to its form left a copy
@@ -314,6 +321,7 @@ function JobMutator({ source }) {
     scoreConfig,
     marketFilter,
     priceChangeThreshold,
+    radarConfig,
     paging,
   ]);
 
@@ -358,6 +366,7 @@ function JobMutator({ source }) {
     scoreConfig: defaultScoreConfig,
     marketFilter: defaultMarketFilter,
     priceChangeThreshold: defaultPriceChangeThreshold,
+    radarConfig: defaultRadarConfig,
     paging: defaultPaging,
   };
 
@@ -378,6 +387,7 @@ function JobMutator({ source }) {
     setScoreConfig(baseline.scoreConfig);
     setMarketFilter(baseline.marketFilter);
     setPriceChangeThreshold(baseline.priceChangeThreshold);
+    setRadarConfig(baseline.radarConfig);
     setPaging(baseline.paging);
     // A guessed deal type is only a guess about a provider that has just been discarded.
     setDealTypeWasInferred(false);
@@ -398,6 +408,7 @@ function JobMutator({ source }) {
     scoreConfig,
     marketFilter,
     priceChangeThreshold,
+    radarConfig,
     paging,
   };
 
@@ -506,6 +517,7 @@ function JobMutator({ source }) {
         scoreConfig,
         marketFilter,
         priceChangeThreshold,
+        radarConfig,
         paging,
         dealType,
         enabled,
@@ -954,6 +966,12 @@ function JobMutator({ source }) {
             user never sees is a default they never change. */}
         <SegmentPart name={t('jobs.mutation.sectionScore')} helpText={t('jobs.mutation.scoreHelp')} helpMode="popover">
           <ScoreConfig value={scoreConfig} onChange={setScoreConfig} dealType={dealType} />
+        </SegmentPart>
+
+        {/* Beside the score rather than among the filters: it holds no listing back, it decides which
+            news about the listings found is worth a message, and it can go by the score above. */}
+        <SegmentPart name={t('jobs.mutation.sectionRadar')} helpText={t('jobs.mutation.radarHelp')} helpMode="popover">
+          <RadarConfig value={radarConfig} onChange={setRadarConfig} priceChecksOff={priceChecksOff} />
         </SegmentPart>
 
         {/* Outside the fold, and after it: neither is a filter. Who else sees this job and whether

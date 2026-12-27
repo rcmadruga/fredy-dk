@@ -55,4 +55,4 @@ Where the provider already has a listing's pictures (from the search result, or 
 
 ### Price changes
 
-When price tracking is enabled (Settings > Price tracking, off by default), price changes are POSTed to the same endpoint under an `event: "priceChange"` discriminator, with the entries under `priceChanges` rather than `listings`. Each entry carries `oldPrice`, `newPrice`, `changePercent` and `direction` alongside the usual listing fields. A receiver written before this existed keeps parsing `listings` exactly as before.
+When price tracking is enabled (Settings > Price tracking, off by default), price changes are POSTed to the same endpoint under an `event: "priceChange"` discriminator, with the entries under `priceChanges` rather than `listings`. Each entry carries `oldPrice`, `newPrice`, `changePercent` and `direction` alongside the usual listing fields. A home that is on the market again, for a job whose radar reports those, arrives the same way with `kind: "backOnMarket"` and `offlineDays`; its `direction` is `same` when the price did not move. A receiver written before this existed keeps parsing `listings` exactly as before.

@@ -16,6 +16,7 @@ const io = vi.hoisted(() => ({ post: vi.fn(), refresh: vi.fn(), channels: vi.fn(
 const state = vi.hoisted(() => ({
   jobsData: { jobs: [], shareableUserList: [] },
   notificationChannels: { channels: [] },
+  generalSettings: { settings: {} },
 }));
 const actions = vi.hoisted(() => ({
   jobsData: { getJobs: io.refresh },

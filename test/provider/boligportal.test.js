@@ -118,6 +118,15 @@ describe('#boligportal detail fetch', () => {
     expect(provider.readAdvertDetail(page({ ad: { id: 2, description: 'x' } }), '1')).toBeNull();
   });
 
+  it('reads the rent the page states, for the price tracker', () => {
+    const html = page({ data: { ad: { ...advert, monthly_rent: 9500 } } });
+    expect(provider.readAdvertRent(html, '5671615')).toBe(9500);
+    // No rent, a wall or another advert is an unknown price, never zero.
+    expect(provider.readAdvertRent(page({ data: { ad: { ...advert, monthly_rent: null } } }), '5671615')).toBeNull();
+    expect(provider.readAdvertRent(html, '1')).toBeNull();
+    expect(provider.readAdvertRent(null, '5671615')).toBeNull();
+  });
+
   it('keeps the search description when the page has none', async () => {
     const config = provider.createConfig({ url: 'https://www.boligportal.dk/lejeboliger/' }, []);
     const listing = { id: 'x', link: 'https://www.boligportal.dk/l/a-id-5671615', description: 'from search' };

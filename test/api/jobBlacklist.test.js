@@ -53,7 +53,7 @@ describe('POST /api/jobs/:jobId/blacklist', () => {
         spec_filter TEXT,
         commute_filter TEXT, market_filter TEXT, price_change_threshold REAL, paging TEXT,
         deal_type TEXT,
-        last_run_at INTEGER, score_config TEXT);
+        last_run_at INTEGER, score_config TEXT, radar_config TEXT);
       CREATE TABLE configured_adapter (
         id TEXT PRIMARY KEY,
         user_id TEXT,

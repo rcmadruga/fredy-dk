@@ -68,12 +68,13 @@ scheduler (every N minutes) or manual trigger via POST /api/jobs/:id/run
       4. provider.filter(listing)          # blacklist + required fields
       5. filter to hashes not yet in DB; for price-tracked providers, a stored row with the same
          link is the same advert at a new price: price change notification, not a new listing
+         (`priceTracking.fromSearch`: known hashes have their price compared too)
       6. provider.fetchDetails()           # optional enrichment
       7. geocodeAddress()                  # optional lat/lng
       8. storeListings()
       9. similarityCache.checkAndAddEntry() # cross-provider dedup (exact hash, then fingerprint)
       10. _filterBySpecs() + _filterByArea()
-      11. notify.send()                    # fan-out to all adapters
+      11. notify.send()                    # fan-out to all adapters; a home coming back goes out as such
 ```
 
 ### Plugin systems
@@ -156,6 +157,7 @@ An adapter *configuration* is separate from the adapter itself: it is a row in `
 | SSE broker | `lib/services/sse/sse-broker.js` | Per-userId `Set<ServerResponse>`; heartbeat every 25s; pushes job status to UI |
 | Similarity cache | `lib/services/similarity-check/` | Per-job dedup, refreshed hourly. Two tiers: an exact SHA-256 over `jobId\|title\|price\|address`, then `listingFingerprint.js`, which matches the same flat across *different* providers on living space, rooms and location. Two exact addresses with different doors never match, however close the rent; "51" next to "51a" counts as unclear, not different. Portals never agree on the headline, the address format, or what "price" means, so the hash tier alone never fired across providers. Holds only listings still on the market (not hidden, `is_active` not 0): `deactivateListings` evicts, `reactivateListings` adds back, and hard deletes skip rows the cache does not hold. An inactive row left in there swallowed the same flat re-listed on another portal. The pipeline hides duplicates with `hideAsDuplicates` (`listings.hidden_as_duplicate`), and deactivating a listing brings back the hidden copy that looked like it, unless another listing still online does too. Rows the user hid never come back this way |
 | Notification channels | `lib/services/storage/configuredAdapterStorage.js` | Saved adapter configurations (`configured_adapter`). Jobs store `[{configuredAdapterId}]`; `jobStorage` hydrates those back into `{id, name, fields}` on every read, so the pipeline never sees the indirection. Who may use vs. edit a channel: `lib/services/security/channelAccess.js` |
+| Price-drop radar | `lib/services/listings/priceRadar.js` | What a job reports of its price changes (`jobs.radar_config`, NULL = all of them). `marketReturnService.js` next to it recognises homes that come back on the market and writes `listing_market_return`; an advert can only come back if its provider has an activity probe that marked it gone. `docs/plans/price-drop-radar.md` |
 | Database facade | `lib/services/storage/db.js` | One driver behind one async API: `query()`, `get()`, `execute()`, `iterate()`, `withTransaction()`, `dialect`. Drivers in `drivers/`, config in `dbConfig.js` |
 | Migrations | `lib/services/storage/migrations/` | Numbered JS files in `sql/` each exporting `up(tx)`; checksum-tracked in `schema_migrations`. 0 to 63 are SQLite-only, PostgreSQL starts from `pg/baseline.js`, 64 on run on both |
 | Extractor | `lib/services/extractor/` | Orchestrates Puppeteer + Cheerio; shared browser instance per job |
