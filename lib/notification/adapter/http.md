@@ -56,3 +56,7 @@ Where the provider already has a listing's pictures (from the search result, or 
 ### Price changes
 
 When price tracking is enabled (Settings > Price tracking, off by default), price changes are POSTed to the same endpoint under an `event: "priceChange"` discriminator, with the entries under `priceChanges` rather than `listings`. Each entry carries `oldPrice`, `newPrice`, `changePercent` and `direction` alongside the usual listing fields. A receiver written before this existed keeps parsing `listings` exactly as before.
+
+### Weekly digest
+
+When a job sends a weekly digest, it is POSTed to the same endpoint as `event: "digest"`, with the content under `digest` rather than `listings`: the `title`, the `period`, the `summary` lines and the `sections`, each with its `heading` and `items`. The texts are finished sentences in the language of the job's owner.

@@ -78,7 +78,7 @@ describe('notificationChannelRouter', () => {
     db = new Database(':memory:');
     await facadeOver(db);
     db.exec(`
-      CREATE TABLE jobs (id TEXT PRIMARY KEY, user_id TEXT, name TEXT, notification_adapter TEXT);
+      CREATE TABLE jobs (id TEXT PRIMARY KEY, user_id TEXT, name TEXT, notification_adapter TEXT, digest_config TEXT);
       CREATE TABLE configured_adapter (
         id TEXT PRIMARY KEY, user_id TEXT NOT NULL, adapter_id TEXT NOT NULL, name TEXT NOT NULL,
         fields TEXT NOT NULL DEFAULT '{}', visibility TEXT NOT NULL DEFAULT 'private',

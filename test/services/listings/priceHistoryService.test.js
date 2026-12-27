@@ -160,6 +160,15 @@ describe('services/listings/priceHistoryService', () => {
       expect(state.sent.every(([, , , jobKey]) => jobKey === 'job1')).toBe(true);
     });
 
+    it('leaves the changes of a job that only sends its digest to the digest', async () => {
+      state.jobs.job1.digestConfig = { instant: false };
+      const { notifyPriceChanges } = await loadService();
+
+      await notifyPriceChanges([change('job1')]);
+
+      expect(state.sent).toEqual([]);
+    });
+
     it('formats prices before handing them to the adapters', async () => {
       const { notifyPriceChanges } = await loadService();
       await notifyPriceChanges([change('job1')]);

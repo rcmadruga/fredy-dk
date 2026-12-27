@@ -24,6 +24,7 @@ import { initSessionCleanupCron } from './lib/services/crons/session-cleanup-cro
 import { initMcpOAuthCleanupCron } from './lib/services/crons/mcp-oauth-cleanup-cron.js';
 import { initListingRetentionCron } from './lib/services/crons/listing-retention-cron.js';
 import { initPriceTrackingCron } from './lib/services/crons/price-tracking-cron.js';
+import { initDigestCron } from './lib/services/crons/digest-cron.js';
 import { initTravelTimeCron } from './lib/services/crons/travel-time-cron.js';
 import { initConnectivityCron } from './lib/services/crons/connectivity-cron.js';
 import { initTourCleanupCron } from './lib/services/crons/tour-cleanup-cron.js';
@@ -138,6 +139,8 @@ await initTourCleanupCron();
 // Schedules only. Unlike the others this one is never run on start: it renders a browser page per
 // listing, and a restart is the worst moment to begin doing that.
 initPriceTrackingCron();
+// Schedules only: the first full hour picks up a digest that fell due while Fredy was down.
+initDigestCron();
 // Same reasoning: schedule only. The sweep talks to a community routing service, and hammering it
 // every time an instance restarts is exactly the behaviour their usage policy asks projects to avoid.
 initTravelTimeCron();

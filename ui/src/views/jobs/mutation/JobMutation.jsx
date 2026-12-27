@@ -13,9 +13,11 @@ import ProviderMutator from './components/provider/ProviderMutator';
 import AreaFilter from './components/areaFilter/AreaFilter';
 import CommuteFilter from './components/CommuteFilter.jsx';
 import ScoreConfig from './components/ScoreConfig.jsx';
+import DigestSettings from './components/DigestSettings.jsx';
 import MarketFilter from './components/MarketFilter.jsx';
 import PagingSettings from './components/PagingSettings.jsx';
 import WordListInput from './components/WordListInput.jsx';
+import { digestToSave } from '../../../services/jobs/digest.js';
 import { toPriceChangeThreshold } from '../../../services/jobs/marketFilter.js';
 import Headline from '../../../components/headline/Headline';
 import SettingsEmptyState from '../../../components/settingsShell/SettingsEmptyState';
@@ -156,6 +158,7 @@ function JobMutator({ source }) {
   const defaultSpecFilter = sourceJob?.specFilter || null;
   const defaultCommuteFilter = sourceJob?.commuteFilter || null;
   const defaultScoreConfig = sourceJob?.scoreConfig || null;
+  const defaultDigestConfig = sourceJob?.digestConfig || null;
   const defaultMarketFilter = sourceJob?.marketFilter || null;
   const defaultPriceChangeThreshold = sourceJob?.priceChangeThreshold ?? null;
   const defaultPaging = sourceJob?.paging ?? null;
@@ -178,6 +181,7 @@ function JobMutator({ source }) {
   const [specFilter, setSpecFilter] = useState(defaultSpecFilter);
   const [commuteFilter, setCommuteFilter] = useState(defaultCommuteFilter);
   const [scoreConfig, setScoreConfig] = useState(defaultScoreConfig);
+  const [digestConfig, setDigestConfig] = useState(defaultDigestConfig);
   const [marketFilter, setMarketFilter] = useState(defaultMarketFilter);
   const [priceChangeThreshold, setPriceChangeThreshold] = useState(defaultPriceChangeThreshold);
   const [paging, setPaging] = useState(defaultPaging);
@@ -263,6 +267,7 @@ function JobMutator({ source }) {
     if (draft.specFilter !== undefined) setSpecFilter(draft.specFilter);
     if (draft.commuteFilter !== undefined) setCommuteFilter(draft.commuteFilter);
     if (draft.scoreConfig !== undefined) setScoreConfig(draft.scoreConfig);
+    if (draft.digestConfig !== undefined) setDigestConfig(draft.digestConfig);
     if (draft.marketFilter !== undefined) setMarketFilter(draft.marketFilter);
     if (draft.priceChangeThreshold !== undefined) setPriceChangeThreshold(draft.priceChangeThreshold);
     if (draft.paging !== undefined) setPaging(draft.paging);
@@ -286,6 +291,7 @@ function JobMutator({ source }) {
       specFilter,
       commuteFilter,
       scoreConfig,
+      digestConfig,
       marketFilter,
       priceChangeThreshold,
       paging,
@@ -312,6 +318,7 @@ function JobMutator({ source }) {
     specFilter,
     commuteFilter,
     scoreConfig,
+    digestConfig,
     marketFilter,
     priceChangeThreshold,
     paging,
@@ -356,6 +363,7 @@ function JobMutator({ source }) {
     specFilter: defaultSpecFilter,
     commuteFilter: defaultCommuteFilter,
     scoreConfig: defaultScoreConfig,
+    digestConfig: defaultDigestConfig,
     marketFilter: defaultMarketFilter,
     priceChangeThreshold: defaultPriceChangeThreshold,
     paging: defaultPaging,
@@ -376,6 +384,7 @@ function JobMutator({ source }) {
     setSpecFilter(baseline.specFilter);
     setCommuteFilter(baseline.commuteFilter);
     setScoreConfig(baseline.scoreConfig);
+    setDigestConfig(baseline.digestConfig);
     setMarketFilter(baseline.marketFilter);
     setPriceChangeThreshold(baseline.priceChangeThreshold);
     setPaging(baseline.paging);
@@ -396,6 +405,7 @@ function JobMutator({ source }) {
     specFilter,
     commuteFilter,
     scoreConfig,
+    digestConfig,
     marketFilter,
     priceChangeThreshold,
     paging,
@@ -504,6 +514,7 @@ function JobMutator({ source }) {
         specFilter,
         commuteFilter,
         scoreConfig,
+        digestConfig: digestToSave(digestConfig, allChannels),
         marketFilter,
         priceChangeThreshold,
         paging,
@@ -791,6 +802,20 @@ function JobMutator({ source }) {
             )}
           </SegmentPart>
         </div>
+
+        <SegmentPart
+          name={t('jobs.mutation.sectionDigest')}
+          helpText={t('jobs.mutation.digestHelp')}
+          helpMode="popover"
+        >
+          <DigestSettings
+            value={digestConfig}
+            onChange={setDigestConfig}
+            channels={allChannels}
+            jobChannelIds={selectedChannels.map((channel) => channel.id)}
+            jobId={isEdit ? sourceJob.id : null}
+          />
+        </SegmentPart>
 
         {/* keepDOM={false} is the point of the fold, not a detail of it: the area filter mounts an
             800px MapLibre canvas, and it used to do so on every visit to this form - including the

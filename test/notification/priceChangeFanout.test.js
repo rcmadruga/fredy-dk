@@ -142,3 +142,22 @@ describe('notification/notify - two channels of the same type', () => {
     expect(results.map((r) => r.status)).toEqual(['rejected', 'fulfilled']);
   });
 });
+
+describe('notification/notify - weekly digest', () => {
+  const digest = { title: 'Weekly digest', period: 'a – b', summary: ['1 new'], sections: [], quiet: 'Quiet.' };
+
+  it('uses sendDigest where there is one and send() where there is not', async () => {
+    const modern = { config: { id: 'modern' }, send: vi.fn(), sendDigest: vi.fn(async () => {}) };
+    const legacy = { config: { id: 'legacy' }, send: vi.fn(async () => {}) };
+    adapters = [modern, legacy];
+    const notify = await loadNotify();
+
+    await Promise.all(notify.sendDigest(digest, [{ id: 'modern' }, { id: 'legacy' }], 'job1', ''));
+
+    expect(modern.send).not.toHaveBeenCalled();
+    expect(modern.sendDigest.mock.calls[0][0]).toMatchObject({ digest, jobKey: 'job1' });
+    expect(legacy.send.mock.calls[0][0].newListings).toMatchObject([
+      { title: 'Weekly digest', price: '1 new', description: expect.stringContaining('Quiet.') },
+    ]);
+  });
+});
