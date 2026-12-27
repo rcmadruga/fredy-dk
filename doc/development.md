@@ -52,6 +52,7 @@ The `_meta` fields:
 | `name` | Display name shown in the language selector |
 | `locale` | BCP 47 locale string used for date and number formatting (e.g. `fr-FR`) |
 | `semiLocale` | Semi UI locale key for component-level strings (date pickers, pagination, etc.) |
+| `translationNote` | Optional. A line in the language itself on how the translation was made (e.g. that it is AI-made), shown under the language selector |
 
 > **Important:** `semiLocale` must exactly match a locale filename from the Semi UI locale sources
 > (without the `.js` extension). See the

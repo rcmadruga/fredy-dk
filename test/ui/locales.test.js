@@ -398,6 +398,23 @@ describe('locales', () => {
     expect(Object.keys(readLocale(file)).filter((key) => !(key in english))).toEqual([]);
   });
 
+  it.each(localeFiles)('%s keeps every placeholder english has', (file) => {
+    // A dropped or misspelled one reaches the screen as a sentence without its number, or as the raw
+    // `{{count}}`.
+    const placeholders = (text) => [...new Set(text.match(/\{\{\w+\}\}/g) ?? [])].sort();
+    const broken = Object.entries(readLocale(file))
+      .filter(([key, value]) => key in english && `${placeholders(value)}` !== `${placeholders(english[key])}`)
+      .map(([key]) => key);
+    expect(broken).toEqual([]);
+  });
+
+  it('says that the danish translation is made by AI', () => {
+    const { _meta } = JSON.parse(fs.readFileSync(path.join(localeDir, 'da.json'), 'utf-8'));
+    expect(_meta.translationNote).toMatch(/AI/);
+    const preferences = fs.readFileSync(path.join(uiSourceDir, 'views/settings/pages/PreferencesPage.jsx'), 'utf-8');
+    expect(preferences).toContain('{translationNote}');
+  });
+
   it('translates every key the login screen uses', () => {
     const login = fs.readFileSync(path.join(localeDir, '../views/login/Login.jsx'), 'utf-8');
     const usedKeys = [...login.matchAll(TRANSLATION_CALL)].map((match) => match[1]);

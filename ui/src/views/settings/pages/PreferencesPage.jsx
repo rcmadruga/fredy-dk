@@ -88,6 +88,7 @@ export default function PreferencesPage() {
   // bare `??` left both tiles unchecked and without a tab stop.
   const theme = normalizeTheme(useSelector((state) => state.userSettings.settings.theme));
   const listingDeletionPreference = useSelector((state) => state.userSettings.settings.listing_deletion_preference);
+  const translationNote = availableLanguages.find((lang) => lang.code === (language ?? 'en'))?.translationNote;
   const savingLanguage = useIsLoading(actions.userSettings.setLanguage);
   const savingTheme = useIsLoading(actions.userSettings.setTheme);
   const saving = useIsLoading(actions.userSettings.setListingDeletionPreference);
@@ -191,7 +192,14 @@ export default function PreferencesPage() {
         </div>
 
         <div className="preferencesPage__language">
-          <Text className="preferencesPage__languageLabel">{t('settings.language')}</Text>
+          <div>
+            <Text className="preferencesPage__languageLabel">{t('settings.language')}</Text>
+            {translationNote && (
+              <Text className="preferencesPage__languageNote" type="tertiary" size="small">
+                {translationNote}
+              </Text>
+            )}
+          </div>
           <Select
             style={{ width: 200 }}
             value={language ?? 'en'}

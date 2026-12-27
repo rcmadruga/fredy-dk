@@ -24,6 +24,7 @@ describe('formatSaleCosts', () => {
 
   it('follows the interface language for the one word that has one', () => {
     expect(formatSaleCosts(house, 'de')).toBe('Ejerudgift 3.900 kr./Monat | 26.322 kr./m²');
+    expect(formatSaleCosts(house, 'da')).toBe('Ejerudgift 3.900 kr./md. | 26.322 kr./m²');
     expect(formatSaleCosts(house, 'tr')).toBe('Ejerudgift 3.900 kr./ay | 26.322 kr./m²');
     expect(formatSaleCosts(house, 'fr')).toContain('/month');
   });

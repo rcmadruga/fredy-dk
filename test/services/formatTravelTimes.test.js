@@ -29,6 +29,12 @@ describe('formatTravelTimes', () => {
     expect(line).toBe('Home: 32 min transit (1 change), 18 min car, 55 min walk');
   });
 
+  it('speaks Danish to an owner who runs the interface in Danish', () => {
+    expect(formatTravelTimes([entry({ label: 'Hjem', car: { minutes: 18 } })], 'da')).toBe(
+      'Hjem: 32 min offentlig transport (1 skift), 18 min bil',
+    );
+  });
+
   it('leaves out a mode that was not routable rather than writing a zero', () => {
     expect(formatTravelTimes([entry()])).toBe('Home: 32 min transit (1 change)');
   });

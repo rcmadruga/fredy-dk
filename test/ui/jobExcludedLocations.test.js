@@ -213,7 +213,7 @@ describe('excluded locations belong to the job form', () => {
     expect(render(source).locations.props.value).toEqual(['Neukölln']);
   });
 
-  it.each(['de', 'en', 'es', 'fr', 'it', 'tr'])(
+  it.each(['da', 'de', 'en', 'es', 'fr', 'it', 'tr'])(
     'moves the translated control and summary into job settings in %s',
     (locale) => {
       const translations = JSON.parse(fs.readFileSync(new URL(`../../ui/src/locales/${locale}.json`, import.meta.url)));

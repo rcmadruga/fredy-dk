@@ -22,6 +22,12 @@ describe('formatListing', () => {
     expect(formatListing(listing, 'en').rooms).toBe('3 rooms');
   });
 
+  it('uses the Danish words when the owner runs the interface in Danish', () => {
+    expect(formatListing(listing, 'da').rooms).toBe('3 værelser');
+    const change = { listing, oldPrice: 1300, newPrice: 1200, changePercent: -7.7, direction: 'down' };
+    expect(formatPriceChange(change, 'da').changeHeadline).toContain('Prisen er sat ned');
+  });
+
   it('defaults to English rather than German for an unknown or missing language', () => {
     expect(formatListing(listing).rooms).toBe('3 rooms');
     expect(formatListing(listing, 'fr').rooms).toBe('3 rooms');
