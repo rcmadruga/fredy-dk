@@ -42,10 +42,10 @@ afterEach(() => {
 });
 
 /**
- * The Danish providers have no probe yet, so their deleted ads stay online until one is written from
- * what each portal answers for an ad that is gone.
+ * These two portals ask robots to stay away, so what they answer for an ad that is gone was not
+ * measured. Their deleted ads stay online.
  */
-const WITHOUT_PROBE = ['boligportal', 'boligsiden', 'danicaejendomme', 'lejebolig'];
+const WITHOUT_PROBE = ['boligportal', 'boligsiden'];
 
 describe('every provider', () => {
   it('has a probe, or its deleted ads stay online forever', async () => {
@@ -63,6 +63,12 @@ describe('every provider', () => {
  */
 describe('activityProbe() of portals that redirect', () => {
   it.each([
+    [
+      'lejebolig',
+      'https://www.lejebolig.dk/lejebolig/1889904/rakkehus-',
+      301,
+      'https://www.lejebolig.dk/lejebolig/1889904/raekkehus-paa-kornblomstens-kvarter',
+    ],
     [
       'immoswp',
       'https://immo.swp.de/immobilien/HBFXFT',
@@ -240,5 +246,43 @@ describe('activityProbe() of portals that are asked through their api', () => {
       await expect(activityProbe(LINK)).resolves.toBe(expected);
       expect(String(fetch.mock.calls[0][0])).toBe('https://flatfox.ch/api/v1/public-listing/?pk=86651464');
     });
+  });
+});
+
+/**
+ * The page of a let home redirects to an error page, so the list of vacant homes answers instead.
+ * Measured on 2026-12-27.
+ */
+describe('activityProbe() of Danica Ejendomme', () => {
+  const at = (caseNo) => `https://bolig.danicaejendomme.dk/hjem/ejendomsdetaljer?sagsnummer=${caseNo}`;
+  const EDC = 'https://www.edc.dk/alle-boliger/kobenhavn/1';
+  const vacancies = (list, total = list.length) => ({
+    ok: true,
+    json: async () => ({ Data: { List: list, PageInfo: { TotalRecords: total } } }),
+  });
+  const load = async (reply) => {
+    const activityProbe = await loadProbe('danicaejendomme');
+    const listFetch = vi.fn(reply);
+    vi.stubGlobal('fetch', listFetch);
+    return { activityProbe, listFetch };
+  };
+
+  it('goes by the list of vacant homes, read once for many adverts', async () => {
+    const { activityProbe, listFetch } = await load(async () =>
+      vacancies([{ CaseNo: '12160000121' }, { CaseNo: '2', PresentationUrl: EDC }]),
+    );
+    const answers = await Promise.all([at('12160000121'), EDC, at('12160000118')].map(activityProbe));
+    expect(answers).toEqual([1, 1, 0]);
+    expect(listFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['the portal fails', async () => ({ ok: false, status: 503 })],
+    ['the network fails', async () => Promise.reject(new Error('offline'))],
+    ['the list is empty', async () => vacancies([])],
+    ['the list is longer than what was read', async () => vacancies([{ CaseNo: '1' }], 100000)],
+  ])('gives no answer when %s', async (_, reply) => {
+    const { activityProbe } = await load(reply);
+    await expect(activityProbe(at('12160000118'))).resolves.toBe(-1);
   });
 });

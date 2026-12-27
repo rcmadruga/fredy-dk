@@ -29,8 +29,10 @@ written before the upstream sync to 32.3.1. What was built, and where it differs
 
 ## Open
 
-- **The Danish portals have no `activityProbe`** (`WITHOUT_PROBE` in
+- **Boligsiden and BoligPortal have no `activityProbe`** (`WITHOUT_PROBE` in
   `test/provider/activityProbes.test.js`), so their gone adverts are never marked offline and
-  nothing there can come back. The probes need the portals' real answer for a removed advert.
+  nothing there can come back. BoligPortal's robots.txt forbids crawling without written permission
+  and Boligsiden's API disallows every path, so a probe that asks once per advert was not written.
+  Lejebolig answers a removed advert with 404, and Danica's list of vacant homes says what is left.
 - The retention setting deletes offline listings nobody watches (after 14 days by default). A home
   that stays away longer is announced as new, unless it is on a watch list.
