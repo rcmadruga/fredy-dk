@@ -83,6 +83,28 @@ describe('saveJob', () => {
     expect((await jobStorage.getJob(jobId)).commuteFilter).toBeNull();
   });
 
+  describe('weekly digest', () => {
+    const digestConfig = { weekday: 0, hour: 9, channelIds: ['mine'], instant: false };
+
+    it('stores it, stamped with the time it was scheduled, and keeps it when an update does not say', async () => {
+      const before = Date.now();
+      const { jobId } = await service.saveJob(ALICE, input({ digestConfig: { ...digestConfig, scheduledSince: 1 } }));
+      const stored = (await jobStorage.getJob(jobId)).digestConfig;
+      expect(stored).toMatchObject(digestConfig);
+      expect(stored.scheduledSince).toBeGreaterThanOrEqual(before);
+      await service.saveJob(ALICE, input({ jobId }));
+      expect((await jobStorage.getJob(jobId)).digestConfig).toEqual(stored);
+      await service.saveJob(ALICE, input({ jobId, digestConfig: null }));
+      expect((await jobStorage.getJob(jobId)).digestConfig).toBeNull();
+    });
+
+    it('refuses a channel of somebody else, and a digest that goes nowhere', async () => {
+      const save = (channelIds) => service.saveJob(ALICE, input({ digestConfig: { ...digestConfig, channelIds } }));
+      expect(await save(['bobs'])).toMatchObject({ ok: false, reason: 'forbidden' });
+      expect(await save([])).toMatchObject({ ok: false, reason: 'invalid' });
+    });
+  });
+
   it('stores a page count above one, bounded, and one page as no setting at all', async () => {
     const { jobId } = await service.saveJob(
       ALICE,

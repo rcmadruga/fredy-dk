@@ -22,11 +22,11 @@ import { getNotificationAdapters } from '../../lib/utils.js';
  * A file that never mocks the module has nothing to undo, so there is no race to lose.
  */
 describe('every shipped notification adapter', () => {
-  it('implements sendPriceChange', async () => {
+  it.each(['sendPriceChange', 'sendDigest'])('implements %s', async (method) => {
     const shipped = (await getNotificationAdapters()).filter((adapter) => adapter.config?.id != null);
 
     const missing = shipped
-      .filter((adapter) => typeof adapter.sendPriceChange !== 'function')
+      .filter((adapter) => typeof adapter[method] !== 'function')
       .map((adapter) => adapter.config.id);
 
     expect(missing).toEqual([]);

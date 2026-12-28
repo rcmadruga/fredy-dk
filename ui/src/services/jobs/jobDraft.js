@@ -55,6 +55,7 @@ export const DRAFT_FIELDS = [
   'specFilter',
   'commuteFilter',
   'scoreConfig',
+  'digestConfig',
   'marketFilter',
   'priceChangeThreshold',
   'paging',
@@ -98,6 +99,7 @@ export function hasContent(draft) {
     draft.specFilter != null ||
     draft.commuteFilter != null ||
     draft.scoreConfig != null ||
+    draft.digestConfig != null ||
     draft.marketFilter != null ||
     draft.priceChangeThreshold != null ||
     draft.paging != null

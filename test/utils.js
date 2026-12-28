@@ -14,13 +14,16 @@ export const providerConfig = JSON.parse(
 
 export const sseEvents = [];
 
+/** Further fields of the job every test here runs, for a step that reads them off the stored job. */
+export const jobFields = {};
+
 vi.mock('../lib/services/storage/listingsStorage.js', () => mockStore);
 vi.mock('../lib/services/storage/settingsStorage.js', () => mockStore);
 vi.mock('../lib/services/geocoding/geoCodingService.js', () => ({
   geocodeAddress: mockStore.geocodeAddress,
 }));
 vi.mock('../lib/services/storage/jobStorage.js', () => ({
-  getJob: (jobKey) => ({ id: jobKey, userId: 'user1' }),
+  getJob: (jobKey) => ({ id: jobKey, userId: 'user1', ...jobFields }),
 }));
 vi.mock('../lib/services/sse/sse-broker.js', () => ({
   sendToUser: (userId, event, data) => {

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+</head>
+<body style="margin:0;padding:0;background:#000000;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#000000" style="border-collapse:collapse;">
+    <tr>
+        <td align="center" style="padding:20px 12px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;">
+                <tr>
+                    <td style="padding-bottom:16px;border-bottom:2px solid #00dc73;">
+                        <h1 style="margin:0;font-size:20px;line-height:1.4;color:#ffffff;">{{title}}</h1>
+                        <p style="margin:4px 0 0;font-size:14px;line-height:1.6;color:#bfbfbf;">{{period}}</p>
+                        {{#each summary}}
+                        <p style="margin:0;font-size:14px;line-height:1.6;color:#d9d9d9;">{{this}}</p>
+                        {{/each}}
+                    </td>
+                </tr>
+                {{#if quiet}}
+                <tr>
+                    <td style="padding:24px 0;font-size:14px;line-height:1.6;color:#d9d9d9;">{{quiet}}</td>
+                </tr>
+                {{/if}}
+                {{#each sections}}
+                <tr>
+                    <td style="padding:24px 0 8px;">
+                        <h2 style="margin:0;font-size:16px;line-height:1.4;color:#ffffff;">{{title}}</h2>
+                    </td>
+                </tr>
+                {{#each items}}
+                <tr>
+                    <td style="padding-bottom:8px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#111111" style="border-collapse:collapse;border:1px solid #222222;">
+                            <tr>
+                                {{#if image}}
+                                <td width="132" valign="top" style="padding:12px 0 12px 12px;">
+                                    <a href="{{url}}" target="_blank"><img src="{{image}}" alt="" width="120" style="display:block;width:120px;height:auto;max-height:120px;border:0;background:#1a1a1a;" /></a>
+                                </td>
+                                {{/if}}
+                                <td valign="top" style="padding:12px;">
+                                    <a href="{{url}}" target="_blank" style="font-size:15px;font-weight:bold;line-height:1.4;color:#ffffff;text-decoration:none;">{{title}}</a>
+                                    <p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:#d9d9d9;">{{facts}}</p>
+                                    {{#if commute}}
+                                    <p style="margin:2px 0 0;font-size:13px;line-height:1.5;color:#bfbfbf;">{{commute}}</p>
+                                    {{/if}}
+                                    {{#if fredyUrl}}
+                                    <p style="margin:6px 0 0;font-size:13px;line-height:1.5;"><a href="{{fredyUrl}}" target="_blank" style="color:#00dc73;">Fredy</a></p>
+                                    {{/if}}
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                {{/each}}
+                {{#if more}}
+                <tr>
+                    <td style="padding:4px 0 0;font-size:13px;line-height:1.5;color:#bfbfbf;">{{more}}</td>
+                </tr>
+                {{/if}}
+                {{/each}}
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>
