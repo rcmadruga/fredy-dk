@@ -46,6 +46,7 @@ export const NEUTRAL = {
   rmin: null,
   rmax: null,
   place: null,
+  kommune: null,
   cur: null,
   job: null,
   active: null,
@@ -63,7 +64,6 @@ export const NEUTRAL = {
   energy: null,
   relisted: null,
   reduced: null,
-  explore: null,
   hidden: false,
 };
 
@@ -91,6 +91,8 @@ export const FILTER_URL_STATE = {
   rmin: { defaultValue: null, codec: parseBound },
   rmax: { defaultValue: null, codec: parseBound },
   place: { defaultValue: null, codec: parseList },
+  // One kommune, as `kommuneOfAddress` names it on the server.
+  kommune: { defaultValue: null, codec: parseString },
   // The currency the price bounds are in. Written together with them, so a bookmarked price filter
   // keeps meaning the same amount when the page later holds listings in more than one currency.
   cur: { defaultValue: null, codec: parseString },
@@ -119,9 +121,6 @@ export const FILTER_URL_STATE = {
   energy: { defaultValue: null, codec: parseString },
   relisted: { defaultValue: null, codec: parseNullableBoolean },
   reduced: { defaultValue: null, codec: parseNullableBoolean },
-  // Also show what a job keeps just outside its filters for the roulette. It widens the page instead of
-  // narrowing it, but it changes what is on it, so it is named and removed like every other filter.
-  explore: { defaultValue: null, codec: parseNullableBoolean },
   hidden: { defaultValue: false, codec: parseNullableBoolean },
 };
 
@@ -138,6 +137,7 @@ export const FILTER_URL_STATE = {
 export const FILTER_KEYS = [
   'hidden',
   'active',
+  'kommune',
   'watch',
   'price',
   'sqm',
@@ -155,7 +155,6 @@ export const FILTER_KEYS = [
   'down',
   'fiber',
   'mtech',
-  'explore',
   'provider',
   'job',
 ];
@@ -424,6 +423,7 @@ export function toListingsQuery(values) {
       minRooms: values.rmin,
       maxRooms: values.rmax,
       places: values.place,
+      kommuneFilter: values.kommune,
       // Sent only with a price bound, like the operator with a technology. On its own it would narrow
       // the page to one currency, which is a filter no chip names.
       currencyFilter: hasMoneyBound(values) ? values[CURRENCY_KEY] : null,
@@ -442,7 +442,6 @@ export function toListingsQuery(values) {
       saleEnergyMin: values.energy,
       saleRelistedOnly: values.relisted,
       salePriceReducedOnly: values.reduced,
-      includeExploration: values.explore,
       connectivityMinDown: values.down,
       connectivityFiber: values.fiber,
       connectivityMobileTech: values.mtech,
@@ -525,6 +524,7 @@ export function describeActiveFilters(values, { t, jobs = [], providers = [], lo
     size: () => `${rangeText(values, 'size', (value) => formatDecimal(value, locale))} m²`,
     rooms: () =>
       t('listings.filterRoomsValue', { rooms: rangeText(values, 'rooms', (value) => formatDecimal(value, locale)) }),
+    kommune: () => values.kommune,
     place: () => values.place.join(', '),
     status: () =>
       ({
@@ -556,7 +556,6 @@ export function describeActiveFilters(values, { t, jobs = [], providers = [], lo
     energy: () => t('listings.filterEnergyChip', { label: values.energy }),
     relisted: () => t('listings.filterRelistedOnly'),
     reduced: () => t('listings.filterReducedOnly'),
-    explore: () => t('listings.filterExplore'),
     down: () => t('listings.filterDownstreamOption', { mbit: values.down }),
     fiber: () => t('listings.filterFiberOnly'),
     mtech: () => {

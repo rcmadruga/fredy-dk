@@ -113,27 +113,23 @@ const isLatest = (key, ticket) => latestTicket[key] === ticket;
 
 export const useFredyState = create(
   logger(
-    loadingTracker((set) => {
+    loadingTracker((set, get) => {
       // Async actions that directly set state (no separate reducer concept)
       const effects = {
         dashboard: {
-          async getDashboard() {
+          /**
+           * @param {string|null} [kommune] What the figures are narrowed to. Left out, the last one
+           *   asked for stays: the navigation refreshes without knowing what the page shows.
+           */
+          async getDashboard(kommune) {
+            if (kommune !== undefined) set((state) => ({ dashboard: { ...state.dashboard, kommune } }));
             try {
-              const response = await xhrGet('/api/dashboard');
+              const narrowed = get().dashboard.kommune;
+              const query = narrowed ? `?kommune=${encodeURIComponent(narrowed)}` : '';
+              const response = await xhrGet(`/api/dashboard${query}`);
               set((state) => ({ dashboard: { ...state.dashboard, data: response.json } }));
             } catch (Exception) {
               console.error('Error while trying to get resource for /api/dashboard. Error:', Exception);
-            }
-          },
-        },
-        roulette: {
-          /** The figures beside the roulette's menu entries. Read again after every rating and answer. */
-          async getCounts() {
-            try {
-              const response = await xhrGet('/api/roulette/counts');
-              set(() => ({ roulette: { counts: response.json } }));
-            } catch (Exception) {
-              console.error('Error while trying to get resource for /api/roulette/counts. Error:', Exception);
             }
           },
         },
@@ -536,12 +532,16 @@ export const useFredyState = create(
                 listingsData: {
                   ...state.listingsData,
                   mapListings: response.json?.listings || [],
+                  mapKommunes: response.json?.kommunes || [],
                   maxPrice: response.json?.maxPrice || 0,
                 },
               }));
             } catch (Exception) {
               console.error('Error while trying to get resource for api/listings/map. Error:', Exception);
             }
+          },
+          async setListingThumb(listingId, thumb, reasons) {
+            await xhrPost(`/api/listings/${listingId}/feedback`, { thumb, reasons });
           },
           async setListingStatus(listingId, status) {
             try {
@@ -976,8 +976,7 @@ export const useFredyState = create(
 
       // Initial state
       const initial = {
-        dashboard: { data: null },
-        roulette: { counts: { suggestions: 0, disagreements: 0 } },
+        dashboard: { data: null, kommune: null },
         finance: { data: null, loading: false, summary: null },
         notificationAdapter: [],
         notificationChannels: { channels: [], loaded: false },
@@ -987,6 +986,7 @@ export const useFredyState = create(
           page: 1,
           result: [],
           mapListings: [],
+          mapKommunes: [],
           currentListing: null,
           maxPrice: 0,
         },
@@ -1010,7 +1010,6 @@ export const useFredyState = create(
       // Expose actions by grouping them per slice
       const actions = {
         dashboard: { ...effects.dashboard },
-        roulette: { ...effects.roulette },
         finance: { ...effects.finance },
         notificationAdapter: { ...effects.notificationAdapter },
         notificationChannels: { ...effects.notificationChannels },

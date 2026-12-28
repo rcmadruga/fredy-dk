@@ -32,8 +32,6 @@ const READ_TOOLS = [
   'list_channels',
   'list_adapters',
   'get_user_settings',
-  'get_listing_feedback',
-  'list_agent_proposals',
 ];
 
 /**

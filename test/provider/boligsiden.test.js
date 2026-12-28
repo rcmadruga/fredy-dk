@@ -54,7 +54,7 @@ describe('#boligsiden provider testsuite()', () => {
     }
   });
 
-  it('links to the listing agent, not a dead-end', () => {
+  it('links every listing somewhere', () => {
     for (const listing of listings) {
       expect(listing.link, `link of ${listing.id}`).toMatch(/^https?:\/\//);
     }
@@ -78,6 +78,13 @@ describe('#boligsiden provider testsuite()', () => {
     });
 
     expect(listing.address).toBe('Vestergade 12, 5000 Odense C');
+  });
+
+  it('links to the page of the home on Boligsiden when the API names no agent page', () => {
+    const { normalize } = provider.createConfig(providerConfig.boligsiden, []);
+    const listing = normalize({ caseID: 'abc123', priceCash: 2500000, slug: 'nyborgvej-18-0-tv-5000-odense-c' });
+
+    expect(listing.link).toBe('https://www.boligsiden.dk/adresse/nyborgvej-18-0-tv-5000-odense-c');
   });
 
   it('declares Denmark, which is what sends the geocoder there', () => {

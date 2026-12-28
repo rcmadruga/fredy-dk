@@ -39,8 +39,6 @@ import { carryFilters } from '../../services/listings/listingFilters.js';
  * @property {NavSection} [section] Top-level entries only; children inherit their parent's.
  * @property {NavNode[]} [children]
  * @property {boolean} [adminOnly] Hidden from users without the admin bit.
- * @property {'action'|'attention'} [badge] The entry's count is something waiting for an answer, not a
- *   side note: a filled badge, red for something to decide and amber for something to talk about.
  * @property {boolean} [mobileTab] On a phone the entry sits in the tab bar along the bottom edge
  *   instead of in the menu.
  */
@@ -72,8 +70,6 @@ export const NAV_TREE = [
   { key: '/listings', labelKey: 'nav.listings', section: 'work', mobileTab: true },
   { key: '/map', labelKey: 'nav.map', section: 'work', mobileTab: true },
   { key: '/roulette', labelKey: 'nav.roulette', section: 'work', mobileTab: true },
-  { key: '/roulette/suggestions', labelKey: 'nav.suggestions', section: 'work', badge: 'action' },
-  { key: '/roulette/disagreements', labelKey: 'nav.disagreements', section: 'work', badge: 'attention' },
   { key: '/finance', labelKey: 'nav.finance', section: 'work' },
   { key: '/settings', labelKey: 'nav.settings', section: 'personal' },
   { key: '/admin', labelKey: 'nav.administration', section: 'instance', adminOnly: true },
@@ -185,6 +181,16 @@ export function resolveActiveKey(tree, pathname) {
   }
   const [first] = pathname.split('/').filter((segment) => segment.length !== 0);
   return '/' + (first ?? '');
+}
+
+/**
+ * The listings of one kommune.
+ *
+ * @param {string} kommune
+ * @returns {string}
+ */
+export function kommunePath(kommune) {
+  return `/listings?kommune=${encodeURIComponent(kommune)}`;
 }
 
 /** The two views that filter listings by the same things, see `FILTER_URL_STATE`. */

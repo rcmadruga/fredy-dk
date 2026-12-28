@@ -320,16 +320,3 @@ export const IconRoulette = (props) => (
     <path d="M5 17.5 3.2 7.6A2 2 0 0 1 4.8 5.3L5.5 5.2M11.5 12.5l1.6 1.6 3-3.4" />
   </Stroke>
 );
-
-export const IconSuggestions = (props) => (
-  <Stroke {...props}>
-    <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" />
-  </Stroke>
-);
-
-export const IconDisagreements = (props) => (
-  <Stroke {...props}>
-    <path d="M3 5h11v8H8l-3 3v-3H3z" />
-    <path d="M17 9h4v8h-2v3l-3-3h-5v-1.5" />
-  </Stroke>
-);

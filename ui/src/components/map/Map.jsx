@@ -57,6 +57,7 @@ import {
   sanitizeGroceryFilters,
   saveGroceryFilters,
 } from './groceryFilters.js';
+import { PHONE_BREAKPOINT, useScreenWidth } from '../../hooks/screenWidth.js';
 import DenmarkPanel from './DenmarkPanel.jsx';
 import {
   DEFAULT_SCHOOL_FILTERS,
@@ -309,6 +310,7 @@ export default function Map({
   // `countries` field). The two regional layers are offered, fetched and rendered only when this is
   // true, so a map with no Danish job in scope never pays for either.
   const isDenmarkScoped = useMemo(() => countries.some((code) => String(code).toLowerCase() === 'dk'), [countries]);
+  const screenWidth = useScreenWidth();
 
   /** @type {import('react').MutableRefObject<{type: string, features: Array<Object>}|null>} */
   const taxDataRef = useRef(null);
@@ -1339,6 +1341,7 @@ export default function Map({
 
         {showControls && isDenmarkScoped && (
           <DenmarkPanel
+            foldable={screenWidth < PHONE_BREAKPOINT}
             taxLayer={taxLayerValue}
             onTaxLayerChange={(value) => applyControls({ taxLayer: value })}
             status={schoolLayerStatus}

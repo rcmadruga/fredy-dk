@@ -65,8 +65,6 @@ export const EXECUTION_FIELDS = [
   'workingHours',
   'proxyUrl',
   'browserCdpUrl',
-  'llmBaseUrl',
-  'llmModel',
   'priceTrackingEnabled',
   'priceCheckIntervalDays',
   'priceCheckLimitPerRun',
@@ -112,8 +110,6 @@ function toForm(settings) {
     },
     proxyUrl: settings?.proxyUrl ?? '',
     browserCdpUrl: settings?.browserCdpUrl ?? '',
-    llmBaseUrl: settings?.llmBaseUrl ?? '',
-    llmModel: settings?.llmModel ?? '',
     priceTrackingEnabled: settings?.priceTrackingEnabled === true,
     priceCheckIntervalDays: settings?.priceCheckIntervalDays ?? 7,
     priceCheckLimitPerRun: settings?.priceCheckLimitPerRun ?? 100,
@@ -265,8 +261,6 @@ export function useAdminSettings(settings) {
         payload.priceChangeThresholdPercent = Number(form.priceChangeThresholdPercent);
         payload.proxyUrl = form.proxyUrl?.trim() ?? '';
         payload.browserCdpUrl = form.browserCdpUrl?.trim() ?? '';
-        payload.llmBaseUrl = form.llmBaseUrl?.trim() ?? '';
-        payload.llmModel = form.llmModel?.trim() ?? '';
       }
 
       setSaving(fields);

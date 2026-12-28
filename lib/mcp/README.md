@@ -36,8 +36,6 @@ Manually issued MCP tokens keep working alongside OAuth.
 | `list_listings` | Search and list real estate listings with pagination, text search, and filters |
 | `get_listing` | Get full details of a single listing, including its notes and a list of its documents |
 | `get_listing_document` | Read one document attached to a listing: a PDF as its text, an image shrunk to 1600px |
-| `get_listing_feedback` | Read the roulette ratings of the user and the people sharing a job, with reasons and notes |
-| `list_agent_proposals` | List the changes Fredy suggests from those ratings; accepting one is done in the web UI |
 | `calculate_financing` | Work out whether a property is affordable, using a German mortgage model       |
 | `get_current_date_time` | Gets the current date/time for the llm to be used                              |
 
@@ -185,18 +183,6 @@ Response: markdown table with columns ID, Title, Address, Price, Deal, Size, Roo
 - `listingId` (string, required) - The listing ID to retrieve
 
 Response: the listing's details, then a **Score** section: the total out of 100, a table of the groups (six for a purchase: Money, Schools, Work, Home, Area, Deal; five for a rental, without Deal) with score, weight and a note ("off" for a group the job switched off, "no data" when nothing in it could be measured), and each group's metrics with the measured value, its score and the job's ideal and worst values. A metric with no value is marked unknown and counted as a neutral 50; kommune averages and estimates are labelled.
-
-#### get_listing_feedback
-- `jobId` (string) - Only ratings from this job
-- `verdict` (string) - `pass` (not interested) or `explore` (worth exploring)
-- `limit` (number) - 1 to 100, default 50
-
-Response: a table of the ratings given in the roulette on the user's own and shared jobs, newest first, with who rated, the reasons, the note and the listing's score at that moment.
-
-#### list_agent_proposals
-- `status` (string) - `pending` (default), `accepted` or `dismissed`
-
-Response: one block per suggestion with what would change and why. Read only: a suggestion is accepted or dismissed in the web UI.
 
 #### calculate_financing
 Prices up a property as a German Annuitätendarlehen and judges it against the 35 % rule.

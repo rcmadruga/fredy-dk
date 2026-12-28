@@ -58,7 +58,6 @@ export const DRAFT_FIELDS = [
   'marketFilter',
   'priceChangeThreshold',
   'paging',
-  'exploreMargin',
 ];
 
 /**
@@ -101,8 +100,7 @@ export function hasContent(draft) {
     draft.scoreConfig != null ||
     draft.marketFilter != null ||
     draft.priceChangeThreshold != null ||
-    draft.paging != null ||
-    draft.exploreMargin != null
+    draft.paging != null
   );
 }
 

@@ -29,6 +29,8 @@ describe('api/routes/dashboardRouter.js', () => {
       getListingsKpisForJobIds: () => ({ numberOfActiveListings: 0, medianPriceOfListings: 0 }),
       getProviderDistributionForJobIds: () => [],
       getListingsPerDayForJobIds: () => [],
+      getListingKommunes: () => [],
+      getListingIdsInKommune: () => [],
       getLatestListingsForJobIds: (jobIds, limit) => {
         state.latestCall = { jobIds, limit };
         return state.latest;

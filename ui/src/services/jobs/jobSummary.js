@@ -31,7 +31,6 @@ import { countMarketTargets } from './marketFilter.js';
  * @param {{action?: string, minBelowMarketPercent?: number, minYieldPercent?: number}|null} [job.marketFilter]
  * @param {number|null} [job.priceChangeThreshold]
  * @param {{pages: number}|null} [job.paging]
- * @param {Object|null} [job.exploreMargin]
  * @param {Object} context
  * @param {(key: string, vars?: Object) => string} context.t
  * @param {(value: number) => string} context.formatPrice
@@ -75,9 +74,6 @@ export function describeJobRefinements(job, { t, formatPrice }) {
   }
   if ((job?.paging?.pages ?? 1) > 1) {
     parts.push(t('jobs.mutation.summaryPaging', { count: job.paging.pages }));
-  }
-  if (job?.exploreMargin != null) {
-    parts.push(t('jobs.mutation.summaryExploreMargin'));
   }
   return parts;
 }

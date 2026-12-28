@@ -51,7 +51,7 @@ describe('POST /api/jobs/:jobId/blacklist', () => {
         shared_with_user TEXT,
         spatial_filter TEXT,
         spec_filter TEXT,
-        commute_filter TEXT, market_filter TEXT, price_change_threshold REAL, paging TEXT, explore_margin TEXT,
+        commute_filter TEXT, market_filter TEXT, price_change_threshold REAL, paging TEXT,
         deal_type TEXT,
         last_run_at INTEGER, score_config TEXT);
       CREATE TABLE configured_adapter (
@@ -66,7 +66,7 @@ describe('POST /api/jobs/:jobId/blacklist', () => {
         id TEXT PRIMARY KEY,
         job_id TEXT,
         is_active INTEGER DEFAULT 1,
-        manually_deleted INTEGER DEFAULT 0, outside_filter TEXT,
+        manually_deleted INTEGER DEFAULT 0,
         rental_terms TEXT,
         sale_terms TEXT,
         added_manually INTEGER NOT NULL DEFAULT 0

@@ -40,7 +40,7 @@ describe('navModel', () => {
     expect(routeKeysOf(navTreeFor(true))).toContain('/admin');
   });
 
-  it('offers ten destinations to an admin and nine to everyone else', () => {
+  it('offers eight destinations to an admin and seven to everyone else', () => {
     // The searches straight under the overview: they are what everything below them is found by.
     expect(routeKeysOf(navTreeFor(true))).toEqual([
       '/dashboard',
@@ -48,13 +48,11 @@ describe('navModel', () => {
       '/listings',
       '/map',
       '/roulette',
-      '/roulette/suggestions',
-      '/roulette/disagreements',
       '/finance',
       '/settings',
       '/admin',
     ]);
-    expect(routeKeysOf(navTreeFor(false))).toHaveLength(9);
+    expect(routeKeysOf(navTreeFor(false))).toHaveLength(7);
   });
 
   it('keeps every destination at the top level, one click away', () => {
@@ -80,10 +78,7 @@ describe('navModel', () => {
     ['/listings', '/listings'],
     ['/listings/listing/42', '/listings'],
     ['/map', '/map'],
-    // The two lists below the roulette are entries of their own, so only one lights up.
     ['/roulette', '/roulette'],
-    ['/roulette/suggestions', '/roulette/suggestions'],
-    ['/roulette/disagreements', '/roulette/disagreements'],
     ['/finance', '/finance'],
     ['/settings', '/settings'],
     ['/admin', '/admin'],
@@ -218,9 +213,8 @@ describe('navModel on a phone', () => {
   });
 
   it('keeps everything else in the menu, administration only for admins', () => {
-    const lists = ['/roulette/suggestions', '/roulette/disagreements'];
-    expect(routeKeysOf(mobileMenuOf(navTreeFor(true)))).toEqual([...lists, '/finance', '/settings', '/admin']);
-    expect(routeKeysOf(mobileMenuOf(navTreeFor(false)))).toEqual([...lists, '/finance', '/settings']);
+    expect(routeKeysOf(mobileMenuOf(navTreeFor(true)))).toEqual(['/finance', '/settings', '/admin']);
+    expect(routeKeysOf(mobileMenuOf(navTreeFor(false)))).toEqual(['/finance', '/settings']);
   });
 
   it('loses no place between the tab bar and the menu', () => {

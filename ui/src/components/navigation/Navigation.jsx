@@ -20,9 +20,7 @@ import {
   IconOverview,
   IconSearches,
   IconSidebar,
-  IconDisagreements,
   IconRoulette,
-  IconSuggestions,
   IconSliders,
 } from '../icons/StrokeIcons.jsx';
 import { useLocation, useNavigate } from 'react-router';
@@ -37,6 +35,7 @@ import { useTranslation } from '../../services/i18n/i18n.jsx';
 import { relativeTime } from '../../services/time/relativeTime.js';
 import { destinationFor, foldsAfterNavigation, navTreeFor, resolveActiveKey, startsSection } from './navModel.js';
 import { isRunOverdue, useNavCounts, useRunStatus } from './useNavFigures.js';
+import { kommunePath } from './navModel.js';
 
 /**
  * The icon each entry carries. Keyed by nav key so the tree itself stays free of JSX. The phone's
@@ -49,8 +48,6 @@ export const NAV_ICONS = {
   '/map': IconMap,
   '/jobs': IconSearches,
   '/roulette': IconRoulette,
-  '/roulette/suggestions': IconSuggestions,
-  '/roulette/disagreements': IconDisagreements,
   '/finance': IconFinance,
   '/settings': IconSliders,
   '/admin': IconAdmin,
@@ -125,6 +122,8 @@ export default function Navigation({ isAdmin }) {
   // keeps fresh itself. Until the run is in, the row is simply not drawn.
   const counts = useNavCounts();
   const nextRun = useRunStatus();
+  const kommunes = useSelector((state) => state.dashboard.data?.kommunes);
+  const shownKommune = location.pathname === '/listings' ? new URLSearchParams(location.search).get('kommune') : null;
 
   const tree = navTreeFor(isAdmin);
   const activeKey = resolveActiveKey(tree, location.pathname);
@@ -187,6 +186,25 @@ export default function Navigation({ isAdmin }) {
           const isActive = node.key === activeKey;
           const count = counts[node.key];
 
+          // The kommunes under the listings, each a way straight into that part of them. Not in the
+          // rail, which has no room for a name.
+          const places = node.key === '/listings' && !collapsed && kommunes?.length > 0 && (
+            <div className="navigate__sublist">
+              {kommunes.map(({ name, count: amount }) => (
+                <button
+                  type="button"
+                  key={name}
+                  className={`navigate__subitem${name === shownKommune ? ' navigate__subitem--active' : ''}`}
+                  aria-current={name === shownKommune ? 'page' : undefined}
+                  onClick={() => go(kommunePath(name))}
+                >
+                  <span className="navigate__itemLabel">{name}</span>
+                  <span className="navigate__itemCount">{amount}</span>
+                </button>
+              ))}
+            </div>
+          );
+
           const item = (
             <button
               type="button"
@@ -198,11 +216,7 @@ export default function Navigation({ isAdmin }) {
             >
               <span className="navigate__itemIcon">{Icon && <Icon />}</span>
               {!collapsed && <span className="navigate__itemLabel">{t(node.labelKey)}</span>}
-              {!collapsed && count != null && (
-                <span className={`navigate__itemCount${node.badge ? ` navBadge navBadge--${node.badge}` : ''}`}>
-                  {count}
-                </span>
-              )}
+              {!collapsed && count != null && <span className="navigate__itemCount">{count}</span>}
             </button>
           );
 
@@ -221,6 +235,7 @@ export default function Navigation({ isAdmin }) {
               ) : (
                 item
               )}
+              {places}
             </Fragment>
           );
         })}

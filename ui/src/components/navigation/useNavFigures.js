@@ -30,20 +30,19 @@ export function isRunOverdue(nextRun, now = Date.now()) {
  * The counts beside the searches and the listings, wherever the navigation draws them.
  *
  * The jobs App fetches before the first render; the active listings come with the overview's
- * figures, see `useRunStatus`, and so do the two of the roulette, which show nothing at zero. Until they are in, an entry shows no number rather than a guess.
+ * figures, see `useRunStatus`. Until they are in, an entry shows no number rather than a guess.
  *
  * @returns {Record<string, number|null>} By nav key.
  */
 export function useNavCounts() {
   const jobCount = useSelector((state) => state.jobsData.jobs?.length ?? null);
-  const listingCount = useSelector((state) => state.dashboard.data?.kpis?.numberOfActiveListings ?? null);
-  const { suggestions, disagreements } = useSelector((state) => state.roulette.counts);
-  return {
-    '/jobs': jobCount,
-    '/listings': listingCount,
-    '/roulette/suggestions': suggestions || null,
-    '/roulette/disagreements': disagreements || null,
-  };
+  // The kommunes add up to the whole only when every address has a postcode, so the total is its own
+  // figure, which a dashboard narrowed to one kommune must not replace.
+  const listingCount = useSelector(
+    (state) =>
+      state.dashboard.data?.kpis?.allActiveListings ?? state.dashboard.data?.kpis?.numberOfActiveListings ?? null,
+  );
+  return { '/jobs': jobCount, '/listings': listingCount };
 }
 
 /**
@@ -71,10 +70,6 @@ export function useRunStatus() {
 
   useEffect(() => {
     if (!location.pathname.startsWith('/dashboard')) actions.dashboard.getDashboard();
-  }, []);
-
-  useEffect(() => {
-    actions.roulette.getCounts();
   }, []);
 
   useEffect(() => {

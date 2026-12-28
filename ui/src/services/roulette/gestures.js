@@ -11,7 +11,7 @@
  *
  * @param {KeyboardEvent} event
  * @param {number} reasonCount
- * @returns {{action: 'pass'|'explore'|'skip'|'undo'}|{action: 'reason', index: number}|null}
+ * @returns {{action: 'dislike'|'like'|'skip'|'undo'}|{action: 'reason', index: number}|null}
  */
 export function keyAction(event, reasonCount) {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return null;
@@ -22,9 +22,9 @@ export function keyAction(event, reasonCount) {
   }
   switch (event.key) {
     case 'ArrowLeft':
-      return { action: 'pass' };
+      return { action: 'dislike' };
     case 'ArrowRight':
-      return { action: 'explore' };
+      return { action: 'like' };
     case 'ArrowDown':
       return { action: 'skip' };
     case 'Backspace':
@@ -45,10 +45,10 @@ const SWIPE_RATIO = 1.5;
  *
  * @param {{x: number, y: number}} from
  * @param {{x: number, y: number}} to
- * @returns {'pass'|'explore'|null} Null for a tap and for scrolling.
+ * @returns {'dislike'|'like'|null} Null for a tap and for scrolling.
  */
 export function swipeAction(from, to) {
   const dx = to.x - from.x;
   if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < SWIPE_RATIO * Math.abs(to.y - from.y)) return null;
-  return dx < 0 ? 'pass' : 'explore';
+  return dx < 0 ? 'dislike' : 'like';
 }

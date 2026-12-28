@@ -15,7 +15,6 @@ export const getKnownListingHashesForJobAndProvider = (jobKey, providerId) => {
 /** Nothing here is stored under a link, so no fixture run is ever mistaken for a price change. */
 export const getListingsByLinkForJobAndProvider = () => [];
 export const setListingHash = () => undefined;
-export const setOutsideFilter = () => undefined;
 export const markListingsPriceChecked = () => undefined;
 
 /**

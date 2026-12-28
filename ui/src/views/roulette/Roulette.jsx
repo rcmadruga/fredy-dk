@@ -4,59 +4,47 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Input, Radio, RadioGroup, Spin, Toast } from '@douyinfe/semi-ui-19';
+import { Button, Radio, RadioGroup, Spin, Toast } from '@douyinfe/semi-ui-19';
 import { Link } from 'react-router';
 
 import Headline from '../../components/headline/Headline.jsx';
 import { IconRoulette } from '../../components/icons/StrokeIcons.jsx';
+import { IconDislikeThumb, IconLikeThumb } from '@douyinfe/semi-icons';
 import SettingsEmptyState from '../../components/settingsShell/SettingsEmptyState.jsx';
-import { useTranslation } from '../../services/i18n/i18n.jsx';
+import { useLocale, useTranslation } from '../../services/i18n/i18n.jsx';
+import { formatDecimal } from '../../services/number/numberService.js';
 import { keyAction, swipeAction } from '../../services/roulette/gestures.js';
-import { reasonLabel } from '../../services/roulette/rouletteText.js';
-import { useActions, useSelector } from '../../services/state/store.js';
-import { errorMessage, xhrDelete, xhrGet, xhrPost } from '../../services/xhr.js';
-import { CardPhotos, Facts, HouseholdScore } from './cardParts.jsx';
+import { useActions } from '../../services/state/store.js';
+import { errorMessage, xhrGet } from '../../services/xhr.js';
+import { REASONS } from '../listings/components/ListingFitCard.jsx';
+import ListingScoreCard from '../listings/components/ListingScoreCard.jsx';
+import CardPhotos from './CardPhotos.jsx';
 import './roulette.less';
 
-const MAX_NOTE_LENGTH = 500;
-
-/** Remembers that the hint about reasons was given. It is given once per browser. */
-const HINT_KEY = 'fredy:rouletteReasonHint';
-
-/** @returns {boolean} Whether to give it now. Without storage it stays away rather than coming back every time. */
-function takeHint() {
-  try {
-    if (localStorage.getItem(HINT_KEY) != null) return false;
-    localStorage.setItem(HINT_KEY, '1');
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-const NO_ANSWER = { reasons: [], note: '' };
-
 /**
- * The roulette: one listing, two answers, and the reasons for them.
+ * The roulette: one listing, like or not for me, and optionally why. The answers are the same ones
+ * the listing page stores, and teach the "fits you" score.
  *
  * Left and right arrow answer, the number keys pick reasons, down puts a listing aside and backspace
  * takes the last answer back; on a phone a swipe answers. Listings put aside come back with the next
- * visit.
+ * visit. The "fits you" number itself is not shown here, so it cannot sway the answer.
  *
  * @returns {React.ReactElement}
  */
 export default function Roulette() {
   const t = useTranslation();
+  const locale = useLocale();
   const actions = useActions();
-  const counts = useSelector((state) => state.roulette.counts);
   const [jobId, setJobId] = useState('');
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(true);
-  const [answer, setAnswer] = useState(NO_ANSWER);
+  const [picked, setPicked] = useState([]);
   const [skipped, setSkipped] = useState([]);
   /** The last answers, newest last, to take back: each with its card. */
   const [history, setHistory] = useState([]);
+  /** The last answered listing's number, told only now so it could not sway the answer. */
+  const [told, setTold] = useState(null);
   const latestRequest = useRef(0);
   const touch = useRef(null);
 
@@ -69,7 +57,7 @@ export default function Roulette() {
       // Another job was picked while this one loaded.
       if (request !== latestRequest.current) return;
       setData(json);
-      setAnswer(NO_ANSWER);
+      setPicked([]);
       setFailed(false);
     } catch {
       if (request !== latestRequest.current) return;
@@ -84,28 +72,19 @@ export default function Roulette() {
   }, [jobId]);
 
   const card = data?.card ?? null;
-  const reasons = data == null ? [] : [...data.reasons, ...data.customReasons];
 
   const rate = async (verdict) => {
     if (busy || card == null) return;
     setBusy(true);
     try {
-      await xhrPost('/api/roulette/ratings', {
-        listingId: card.id,
-        verdict,
-        reasons: answer.reasons,
-        note: answer.note,
-      });
+      await actions.listingsData.setListingThumb(card.id, verdict === 'like' ? 1 : -1, picked);
     } catch (error) {
-      Toast.error(errorMessage(error, t('roulette.saveError')));
+      Toast.error(errorMessage(error, t('fit.toastError')));
       setBusy(false);
       return;
     }
-    if (verdict === 'pass' && answer.reasons.length === 0 && answer.note.trim() === '' && takeHint()) {
-      Toast.info({ content: t('roulette.reasonHint'), duration: 6 });
-    }
-    setHistory((previous) => [...previous.slice(-19), { card, answer }]);
-    actions.roulette.getCounts();
+    setTold(card.fit?.score == null ? null : { title: card.title, score: card.fit.score });
+    setHistory((previous) => [...previous.slice(-19), { card, picked }]);
     await load(jobId, skipped);
   };
 
@@ -121,37 +100,34 @@ export default function Roulette() {
     if (busy || last == null) return;
     setBusy(true);
     try {
-      await xhrDelete(`/api/roulette/ratings/${encodeURIComponent(last.card.id)}`);
+      await actions.listingsData.setListingThumb(last.card.id, null, []);
     } catch (error) {
-      Toast.error(errorMessage(error, t('roulette.saveError')));
+      Toast.error(errorMessage(error, t('fit.toastError')));
       setBusy(false);
       return;
     }
     setHistory((previous) => previous.slice(0, -1));
-    setData((previous) => ({ ...previous, card: last.card, rated: previous.rated - 1, left: previous.left + 1 }));
-    setAnswer(last.answer);
+    setData((previous) => ({ ...previous, card: last.card, left: previous.left + 1 }));
+    setPicked(last.picked);
+    setTold(null);
     setBusy(false);
-    actions.roulette.getCounts();
   };
 
   const toggleReason = (reason) =>
-    setAnswer((previous) => ({
-      ...previous,
-      reasons: previous.reasons.includes(reason)
-        ? previous.reasons.filter((entry) => entry !== reason)
-        : [...previous.reasons, reason],
-    }));
+    setPicked((previous) =>
+      previous.includes(reason) ? previous.filter((entry) => entry !== reason) : [...previous, reason],
+    );
 
   // Bound again on every render, so a key always acts on the card on screen.
   useEffect(() => {
     const onKeyDown = (event) => {
-      const pressed = keyAction(event, reasons.length);
+      const pressed = keyAction(event, REASONS.length);
       if (pressed == null || card == null) {
         if (pressed?.action === 'undo') undo();
         return;
       }
       event.preventDefault();
-      if (pressed.action === 'reason') toggleReason(reasons[pressed.index]);
+      if (pressed.action === 'reason') toggleReason(REASONS[pressed.index]);
       else if (pressed.action === 'skip') skip();
       else if (pressed.action === 'undo') undo();
       else rate(pressed.action);
@@ -162,11 +138,8 @@ export default function Roulette() {
 
   const onTouchStart = (event) => {
     const [finger] = event.touches;
-    // Two fingers are a zoom, and a swipe inside the note moves its cursor.
-    touch.current =
-      event.touches.length === 1 && event.target.closest('input') == null
-        ? { x: finger.clientX, y: finger.clientY }
-        : null;
+    // Two fingers are a zoom.
+    touch.current = event.touches.length === 1 ? { x: finger.clientX, y: finger.clientY } : null;
   };
   const onTouchEnd = (event) => {
     const [finger] = event.changedTouches;
@@ -219,49 +192,52 @@ export default function Roulette() {
           <h2 className="rouletteCard__title">
             <Link to={`/listings/listing/${card.id}`}>{card.title}</Link>
           </h2>
-          <Facts listing={card} />
-          <HouseholdScore card={card} />
-          {card.ratedByOther && <p className="rouletteCard__awaited">{t('roulette.ratedByOther')}</p>}
+          <ul className="rouletteFacts">
+            {card.size != null && <li>{formatDecimal(card.size, locale)} m²</li>}
+            {card.rooms != null && <li>{t('roulette.rooms', { count: formatDecimal(card.rooms, locale) })}</li>}
+          </ul>
+
+          <div role="group" aria-labelledby="roulette-why">
+            <div id="roulette-why" className="rouletteCard__why">
+              {t('fit.why')}
+            </div>
+            <div className="rouletteCard__reasons">
+              {REASONS.map((reason, i) => (
+                <button
+                  type="button"
+                  key={reason}
+                  className={`rouletteReason${picked.includes(reason) ? ' rouletteReason--on' : ''}`}
+                  aria-pressed={picked.includes(reason)}
+                  onClick={() => toggleReason(reason)}
+                >
+                  {t(`fit.reason.${reason}`)} <kbd aria-hidden="true">{i + 1}</kbd>
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="rouletteCard__verdicts">
-            <button type="button" className="rouletteVerdict" disabled={busy} onClick={() => rate('pass')}>
-              <span aria-hidden="true">✕</span> {t('roulette.pass')} <kbd aria-hidden="true">←</kbd>
+            <button type="button" className="rouletteVerdict" disabled={busy} onClick={() => rate('dislike')}>
+              <IconDislikeThumb aria-hidden="true" /> {t('fit.dislike')} <kbd aria-hidden="true">←</kbd>
             </button>
             <button
               type="button"
               className="rouletteVerdict rouletteVerdict--yes"
               disabled={busy}
-              onClick={() => rate('explore')}
+              onClick={() => rate('like')}
             >
-              <span aria-hidden="true">★</span> {t('roulette.explore')} <kbd aria-hidden="true">→</kbd>
+              <IconLikeThumb aria-hidden="true" /> {t('fit.like')} <kbd aria-hidden="true">→</kbd>
             </button>
           </div>
 
-          <div role="group" aria-labelledby="roulette-why">
-            <div id="roulette-why" className="rouletteCard__why">
-              {t('roulette.why')}
-            </div>
-            <div className="rouletteCard__reasons">
-              {reasons.map((reason, i) => (
-                <button
-                  type="button"
-                  key={reason}
-                  className={`rouletteReason${answer.reasons.includes(reason) ? ' rouletteReason--on' : ''}`}
-                  aria-pressed={answer.reasons.includes(reason)}
-                  onClick={() => toggleReason(reason)}
-                >
-                  {reasonLabel(reason, t)} {i < 9 && <kbd aria-hidden="true">{i + 1}</kbd>}
-                </button>
-              ))}
-            </div>
-          </div>
-          <Input
-            value={answer.note}
-            maxLength={MAX_NOTE_LENGTH}
-            aria-label={t('roulette.note')}
-            placeholder={t('roulette.notePlaceholder')}
-            onChange={(note) => setAnswer((previous) => ({ ...previous, note }))}
-          />
+          {card.fit != null && card.fit.score == null && (
+            <p className="rouletteCard__why">
+              {t('fit.progress', { liked: card.fit.liked, disliked: card.fit.disliked })}
+            </p>
+          )}
+
+          {/* Below the answers, so a card can be judged without scrolling. */}
+          <ListingScoreCard listing={card} />
         </div>
       </section>
     );
@@ -299,19 +275,14 @@ export default function Roulette() {
           )
         }
       />
-      {/* On a phone these two sit in the menu, two taps away from where their figures change. */}
-      <nav className="roulette__links" aria-label={t('roulette.title')}>
-        <Link to="/roulette/suggestions">
-          {t('nav.suggestions')} {counts.suggestions > 0 && `· ${counts.suggestions}`}
-        </Link>
-        <Link to="/roulette/disagreements">
-          {t('nav.disagreements')} {counts.disagreements > 0 && `· ${counts.disagreements}`}
-        </Link>
-      </nav>
+      {told != null && (
+        <p className="rouletteCard__why" role="status">
+          {t('roulette.fitWas', told)}
+        </p>
+      )}
       {content}
       {data != null && !failed && (
         <div className="roulette__foot">
-          <span>{t('roulette.rated', { count: data.rated })}</span>
           <span>
             <button type="button" disabled={busy || card == null} onClick={skip}>
               {t('roulette.skip')} <kbd aria-hidden="true">↓</kbd>
