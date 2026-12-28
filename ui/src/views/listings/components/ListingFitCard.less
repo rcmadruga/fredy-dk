@@ -1,0 +1,47 @@
+@import '../../../tokens.less';
+
+.listing-fit {
+  &__progress,
+  &__why {
+    color: @color-muted;
+    font-size: @text-sm;
+  }
+
+  &__score {
+    margin: 0;
+    font-size: @text-xl;
+    font-weight: 700;
+
+    span {
+      color: @color-muted;
+      font-size: @text-sm;
+      font-weight: 400;
+    }
+
+    &--good {
+      color: @color-success;
+    }
+
+    &--fair {
+      color: @color-warning;
+    }
+
+    &--poor {
+      color: @color-error;
+    }
+  }
+
+  &__factors {
+    margin: @space-2 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: @space-2;
+    margin-top: @space-3;
+  }
+}

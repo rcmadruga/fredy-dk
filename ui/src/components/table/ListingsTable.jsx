@@ -13,6 +13,7 @@ import * as timeService from '../../services/time/timeService.js';
 import StatusControl from '../listings/StatusControl.jsx';
 import AffordabilityChip from '../listings/AffordabilityChip.jsx';
 import ListingScoreChip from '../listings/ListingScoreChip.jsx';
+import ListingFitChip from '../listings/ListingFitChip.jsx';
 import { rentIncludesCharges } from '../../services/finance/rentBasis.js';
 import PriceChangeBadge from '../listings/PriceChangeBadge.jsx';
 import PricePerSqmBadge from '../listings/PricePerSqmBadge.jsx';
@@ -104,6 +105,7 @@ const ListingsTable = ({
                 <span className="listingsTable__row__perSqm">
                   <PricePerSqmBadge listing={item} />
                   <ListingScoreChip score={item.score} />
+                  <ListingFitChip fit={item.fit} />
                   <AffordabilityChip
                     verdict={item.affordabilityVerdict}
                     dealType={item.dealType}
