@@ -10,13 +10,17 @@ describe('listing feedback', () => {
   let storage;
 
   beforeAll(async () => {
-    await createTestDb();
+    const db = await createTestDb();
+    for (const id of ['u1', 'u2']) {
+      await db.execute(`INSERT INTO users (id, username, password, is_admin) VALUES (?, ?, 'x', 0)`, [id, id]);
+    }
     storage = await import('../../lib/services/storage/listingFeedbackStorage.js');
   });
 
-  it('keeps one row per listing, without needing the listing', async () => {
+  it('keeps one row per user and listing, without needing the listing', async () => {
     const row = {
       listingId: 'a',
+      userId: 'u1',
       thumb: null,
       reasons: [],
       label: 1,
@@ -26,10 +30,15 @@ describe('listing feedback', () => {
     };
     await storage.saveFeedback(row);
     await storage.saveFeedback({ ...row, thumb: -1, label: 0, weight: 1, reasons: ['price'] });
-    expect(await storage.getAllFeedback()).toEqual([{ ...row, thumb: -1, label: 0, weight: 1, reasons: ['price'] }]);
-    expect(await storage.getListingSignals('a')).toBeNull();
-    expect(await storage.getUnrecordedLikedIds(10)).toEqual([]);
-    await storage.deleteFeedback('a');
-    expect(await storage.getFeedback('a')).toBeNull();
+    await storage.saveFeedback({ ...row, userId: 'u2', thumb: 1, weight: 1 });
+    const { userId, ...stored } = { ...row, thumb: -1, label: 0, weight: 1, reasons: ['price'] };
+    expect(await storage.getAllFeedback(userId)).toEqual([stored]);
+    expect((await storage.getFeedback('a', 'u2')).thumb).toBe(1);
+    expect((await storage.getFeedbackUserIds('a')).sort()).toEqual(['u1', 'u2']);
+    expect(await storage.getListingSignals('a', 'u1')).toBeNull();
+    expect(await storage.getUnrecordedLikedIds('u1', 10)).toEqual([]);
+    await storage.deleteFeedback('a', 'u1');
+    expect(await storage.getFeedback('a', 'u1')).toBeNull();
+    expect(await storage.getFeedback('a', 'u2')).not.toBeNull();
   });
 });
