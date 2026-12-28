@@ -18,7 +18,7 @@ import logout from '../logout/Logout.jsx';
 import NewsHistory from '../news/NewsHistory.jsx';
 import { mobileMenuOf, navTreeFor, resolveActiveKey } from './navModel.js';
 import { NAV_ICONS } from './Navigation.jsx';
-import { isRunOverdue } from './useNavFigures.js';
+import { isRunOverdue, useNavCounts } from './useNavFigures.js';
 
 import './MobileNav.less';
 
@@ -62,6 +62,7 @@ export default function MobileMenu({ open, onClose, onNavigate, isAdmin, nextRun
   const t = useTranslation();
   const location = useLocation();
   const width = useScreenWidth();
+  const counts = useNavCounts();
   const username = useSelector((state) => state.user.currentUser?.username);
 
   const tree = navTreeFor(isAdmin);
@@ -98,6 +99,9 @@ export default function MobileMenu({ open, onClose, onNavigate, isAdmin, nextRun
                 <span className="mobileMenu__label">{t(node.labelKey)}</span>
                 {hint && <span className="mobileMenu__hint">{t(hint)}</span>}
               </span>
+              {counts[node.key] != null && (
+                <span className={`navBadge navBadge--${node.badge ?? 'attention'}`}>{counts[node.key]}</span>
+              )}
               <IconChevronRight className="mobileMenu__chevron" />
             </button>
           );

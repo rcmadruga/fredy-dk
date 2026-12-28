@@ -11,6 +11,21 @@ Depends on `listing-score` (the score config is the model this plan tunes) and o
 
 ---
 
+## As built (2026-12-27)
+
+The plan was written before 32.3.1. Where the two differ, this section holds:
+
+- Storage is async and runs on SQLite and PostgreSQL. All tables and columns came in one migration (67) plus the
+  PostgreSQL baseline.
+- "Bad area" proposes an entry in the job's excluded locations (kind `excluded_location`), not in the blacklist.
+- The margin also covers the drawn area, in kilometres (`areaKm`, up to 5), so there is no separate reading of
+  soft-deleted rows. Rooms have no margin of their own.
+- `outside_filter` is worked out again when a price or the job's filters change, so a listing that comes inside the
+  limits turns into an ordinary one.
+- The LLM also gets the names and limits of the jobs when it drafts one. A drafted job is created switched off.
+- The margin stays off by default (§4), against the wish in §8.
+- `pnpm` replaces `yarn` in the commands below.
+
 ## 0 Scope
 
 Decided with the user (2026-10-10):
@@ -184,8 +199,8 @@ Pure function over the candidates, tested with fixed seeds.
 
 ## 7 Steps
 
-One step = one commit = one ledger tick, with tests and JSDoc. `yarn lint`, `yarn format:check`,
-`yarn test:offline` after each.
+One step = one commit = one ledger tick, with tests and JSDoc. `pnpm lint`, `pnpm format:check`,
+`pnpm test:offline` after each.
 
 **Phase A: rating**
 1. Ledger created.

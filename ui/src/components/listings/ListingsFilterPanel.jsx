@@ -232,6 +232,16 @@ export default function ListingsFilterPanel({
         </Checkbox>
       </FilterGroup>
 
+      <FilterGroup title={t('nav.roulette')}>
+        <FilterHelp>{t('listings.filterExploreHelp')}</FilterHelp>
+        <Checkbox
+          checked={values.explore === true}
+          onChange={(event) => onChange({ explore: event.target.checked ? true : null, page: 1 })}
+        >
+          {t('listings.filterExplore')}
+        </Checkbox>
+      </FilterGroup>
+
       {/* Only offered while the operator has the enrichment on. With it off nothing is ever
           written to the columns these read, so every one of them would return an empty page. */}
       {connectivityEnabled && (

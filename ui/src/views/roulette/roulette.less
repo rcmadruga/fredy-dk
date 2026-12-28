@@ -1,0 +1,556 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../tokens.less';
+
+/* Below this the photograph sits above the figures instead of beside them. */
+@stack-below: 1000px;
+/* The width at which the app swaps the sidebar for the tab bar. */
+@phone-below: 768px;
+
+.roulette {
+  max-width: 1180px;
+
+  kbd {
+    padding: 0 4px;
+    border: 1px solid currentcolor;
+    border-radius: 4px;
+    font-family: @font-mono;
+    font-size: 11px;
+    opacity: 0.7;
+
+    @media (hover: none) {
+      display: none;
+    }
+  }
+
+  &__jobs {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  &__loading {
+    display: block;
+    margin: @space-14 auto;
+  }
+
+  &__links {
+    display: none;
+    gap: @space-4;
+    margin: -@space-4 0 @space-4;
+
+    a {
+      color: @color-link;
+    }
+
+    @media (max-width: @phone-below) {
+      display: flex;
+    }
+  }
+
+  &__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: @space-3;
+    margin-top: @space-3;
+    color: @color-muted;
+    font-size: @text-sm;
+
+    button {
+      padding: @space-1 @space-2;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+
+      &:hover {
+        color: @color-text;
+      }
+
+      &:disabled {
+        color: @color-faint;
+        cursor: default;
+      }
+    }
+  }
+}
+
+.rouletteCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  overflow: hidden;
+  background: @color-surface;
+  border: 1px solid @color-border;
+  border-radius: @radius-card;
+  transition: opacity @transition-fast;
+
+  @media (max-width: @stack-below) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &--busy {
+    opacity: 0.6;
+  }
+
+  &__photos {
+    position: relative;
+    min-height: 560px;
+
+    @media (max-width: @stack-below) {
+      min-height: 300px;
+    }
+  }
+
+  &__photo {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  &__shade {
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(transparent, @color-photo-shade);
+    pointer-events: none;
+  }
+
+  &__pills {
+    position: absolute;
+    top: @space-4;
+    left: @space-4;
+    right: @space-4;
+    display: flex;
+    align-items: flex-start;
+    gap: @space-2;
+  }
+
+  &__pill {
+    padding: @space-1 @space-3;
+    border: 1px solid transparent;
+    border-radius: @radius-pill;
+    background: @color-photo-shade;
+    color: @color-photo-text;
+    font-size: @text-xs;
+    font-weight: @weight-medium;
+
+    &--outside {
+      border-color: @color-warning;
+    }
+
+    &--count {
+      flex: none;
+      margin-left: auto;
+    }
+  }
+
+  &__step {
+    position: absolute;
+    top: 50%;
+    display: flex;
+    padding: @space-2;
+    border: 0;
+    border-radius: @radius-pill;
+    background: @color-photo-shade;
+    color: @color-photo-text;
+    cursor: pointer;
+
+    &--previous {
+      left: @space-3;
+    }
+
+    &--next {
+      right: @space-3;
+    }
+  }
+
+  &__caption {
+    position: absolute;
+    left: @space-5;
+    right: @space-5;
+    bottom: @space-5;
+    color: @color-photo-text;
+  }
+
+  &__price {
+    font-size: @text-2xl;
+    font-weight: @weight-strong;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: @space-4;
+    padding: @space-5;
+
+    @media (max-width: @phone-below) {
+      padding: @space-4;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: @text-lg;
+    font-weight: @weight-strong;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+
+    a {
+      color: @color-text;
+    }
+  }
+
+  &__awaited {
+    margin: 0;
+    color: @color-muted;
+    font-size: @text-sm;
+  }
+
+  &__verdicts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: @space-3;
+  }
+
+  &__why {
+    margin-bottom: @space-2;
+    color: @color-muted;
+    font-size: @text-sm;
+  }
+
+  &__reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: @space-2;
+  }
+}
+
+.rouletteFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: @space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: @space-1 @space-3;
+    background: @color-fill-subtle;
+    border: 1px solid @color-border;
+    border-radius: @radius-chip;
+    font-size: @text-sm;
+  }
+}
+
+.rouletteScore {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  align-items: center;
+  gap: @space-4;
+  padding: @space-3 @space-4;
+  background: @color-fill-subtle;
+  border: 1px solid @color-border;
+  border-radius: @radius-card;
+
+  @media (max-width: @phone-below) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  &__chart {
+    position: relative;
+    width: 100%;
+    max-width: 280px;
+    height: 230px;
+  }
+
+  &__label {
+    color: @color-muted;
+    font-size: @text-sm;
+  }
+
+  &__total {
+    font-size: 40px;
+    font-weight: @weight-strong;
+    line-height: 1.1;
+
+    small {
+      color: @color-muted;
+      font-size: @text-md;
+      font-weight: 400;
+    }
+  }
+
+  &__people {
+    display: grid;
+    gap: @space-1;
+    margin: @space-2 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__difference {
+    color: @color-warning;
+    font-size: @text-sm;
+  }
+}
+
+/* The same tokens the radar draws each person in, see scoreRadar.js. */
+.scorePerson {
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: @space-2;
+    border-radius: 3px;
+    background: @color-accent;
+  }
+
+  &--1::before {
+    background: @color-blue-text;
+  }
+
+  &--2::before {
+    background: @color-purple-text;
+  }
+
+  &--3::before {
+    background: @color-green-text;
+  }
+}
+
+.rouletteVerdict {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: @space-2;
+  min-height: 48px;
+  padding: @space-2;
+  border: 1px solid @color-border-bright;
+  border-radius: @radius-btn;
+  background: @color-fill-subtle;
+  color: @color-text;
+  font: inherit;
+  font-weight: @weight-strong;
+  cursor: pointer;
+
+  &:hover {
+    background: @color-hover;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &--yes,
+  &--yes:hover {
+    border-color: @color-accent;
+    background: @color-accent;
+    color: @color-photo-text;
+  }
+}
+
+.rouletteReason {
+  padding: @space-1 @space-3;
+  min-height: @control-sm;
+  border: 1px solid @color-border-bright;
+  border-radius: @radius-pill;
+  background: none;
+  color: @color-muted;
+  font: inherit;
+  font-size: @text-sm;
+  cursor: pointer;
+
+  &:hover {
+    color: @color-text;
+  }
+
+  &--on,
+  &--on:hover {
+    border-color: @color-accent;
+    background: rgb(@color-accent-rgb / 10%);
+    color: @color-accent-text;
+  }
+}
+
+.suggestions {
+  display: grid;
+  gap: @space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: @space-4;
+  padding: @space-5;
+  background: @color-surface;
+  border: 1px solid @color-border;
+  border-radius: @radius-card;
+
+  @media (max-width: @phone-below) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: @space-4;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: @space-2;
+    margin-bottom: @space-2;
+    color: @color-muted;
+    font-size: @text-xs;
+  }
+
+  &__tag {
+    padding: 1px @space-2;
+    border: 1px solid @color-border-bright;
+    border-radius: @radius-chip;
+  }
+
+  &__title {
+    margin: 0 0 @space-2;
+    font-size: @text-md;
+    font-weight: @weight-strong;
+    overflow-wrap: anywhere;
+
+    a {
+      color: @color-text;
+    }
+  }
+
+  &__diff {
+    display: grid;
+    gap: @space-1;
+    margin: 0;
+    padding: @space-3;
+    list-style: none;
+    background: @color-fill-subtle;
+    border: 1px solid @color-border;
+    border-radius: @radius-card;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: @space-1 @space-2;
+      color: @color-muted;
+    }
+
+    del {
+      color: @color-error;
+    }
+
+    ins {
+      color: @color-success;
+      font-weight: @weight-strong;
+      text-decoration: none;
+    }
+  }
+
+  &__text {
+    margin: @space-3 0 0;
+    color: @color-muted;
+  }
+
+  &__photos {
+    display: flex;
+    gap: @space-2;
+    margin-top: @space-3;
+
+    .listingPhoto {
+      width: 60px;
+      height: 44px;
+      border-radius: @radius-chip;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: @space-2;
+    min-width: 130px;
+
+    @media (max-width: @phone-below) {
+      flex-direction: row;
+
+      .semi-button {
+        flex: 1;
+      }
+    }
+  }
+
+  &__decided {
+    margin: 0;
+    color: @color-muted;
+    font-size: @text-sm;
+  }
+}
+
+.disagreement {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  overflow: hidden;
+  background: @color-surface;
+  border: 1px solid @color-border;
+  border-radius: @radius-card;
+
+  @media (max-width: @phone-below) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &__photo {
+    height: 100%;
+    min-height: 160px;
+    max-height: 260px;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: @space-3;
+    padding: @space-5;
+
+    .suggestion__title,
+    .suggestion__text {
+      margin: 0;
+    }
+  }
+
+  &__ratings {
+    display: grid;
+    gap: @space-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: @space-1 @space-3;
+      color: @color-muted;
+    }
+
+    strong {
+      color: @color-text;
+      font-weight: @weight-strong;
+    }
+  }
+
+  &__verdict {
+    &--explore {
+      color: @color-success;
+    }
+
+    &--pass {
+      color: @color-error;
+    }
+  }
+}

@@ -40,18 +40,21 @@ describe('navModel', () => {
     expect(routeKeysOf(navTreeFor(true))).toContain('/admin');
   });
 
-  it('offers seven destinations to an admin and six to everyone else', () => {
+  it('offers ten destinations to an admin and nine to everyone else', () => {
     // The searches straight under the overview: they are what everything below them is found by.
     expect(routeKeysOf(navTreeFor(true))).toEqual([
       '/dashboard',
       '/jobs',
       '/listings',
       '/map',
+      '/roulette',
+      '/roulette/suggestions',
+      '/roulette/disagreements',
       '/finance',
       '/settings',
       '/admin',
     ]);
-    expect(routeKeysOf(navTreeFor(false))).toHaveLength(6);
+    expect(routeKeysOf(navTreeFor(false))).toHaveLength(9);
   });
 
   it('keeps every destination at the top level, one click away', () => {
@@ -77,6 +80,10 @@ describe('navModel', () => {
     ['/listings', '/listings'],
     ['/listings/listing/42', '/listings'],
     ['/map', '/map'],
+    // The two lists below the roulette are entries of their own, so only one lights up.
+    ['/roulette', '/roulette'],
+    ['/roulette/suggestions', '/roulette/suggestions'],
+    ['/roulette/disagreements', '/roulette/disagreements'],
     ['/finance', '/finance'],
     ['/settings', '/settings'],
     ['/admin', '/admin'],
@@ -203,15 +210,17 @@ describe('Navigation folds the sidebar after going somewhere', () => {
 });
 
 describe('navModel on a phone', () => {
-  it('puts the four daily places in the tab bar, in the sidebar order', () => {
-    // Financing is only of use while buying, so it waits in the menu.
-    expect(routeKeysOf(mobileTabsOf(navTreeFor(true)))).toEqual(['/dashboard', '/jobs', '/listings', '/map']);
-    expect(routeKeysOf(mobileTabsOf(navTreeFor(false)))).toEqual(['/dashboard', '/jobs', '/listings', '/map']);
+  it('puts the five daily places in the tab bar, in the sidebar order', () => {
+    // The roulette is made for a thumb. Financing is only of use while buying, so it waits in the menu.
+    const daily = ['/dashboard', '/jobs', '/listings', '/map', '/roulette'];
+    expect(routeKeysOf(mobileTabsOf(navTreeFor(true)))).toEqual(daily);
+    expect(routeKeysOf(mobileTabsOf(navTreeFor(false)))).toEqual(daily);
   });
 
   it('keeps everything else in the menu, administration only for admins', () => {
-    expect(routeKeysOf(mobileMenuOf(navTreeFor(true)))).toEqual(['/finance', '/settings', '/admin']);
-    expect(routeKeysOf(mobileMenuOf(navTreeFor(false)))).toEqual(['/finance', '/settings']);
+    const lists = ['/roulette/suggestions', '/roulette/disagreements'];
+    expect(routeKeysOf(mobileMenuOf(navTreeFor(true)))).toEqual([...lists, '/finance', '/settings', '/admin']);
+    expect(routeKeysOf(mobileMenuOf(navTreeFor(false)))).toEqual([...lists, '/finance', '/settings']);
   });
 
   it('loses no place between the tab bar and the menu', () => {
@@ -222,8 +231,8 @@ describe('navModel on a phone', () => {
     }
   });
 
-  it('fits the tab bar into four slots', () => {
-    expect(mobileTabsOf(NAV_TREE).length).toBeLessThanOrEqual(4);
+  it('fits the tab bar into five slots', () => {
+    expect(mobileTabsOf(NAV_TREE).length).toBeLessThanOrEqual(5);
   });
 
   it.each([

@@ -50,3 +50,11 @@ describe('normalizeListingFilters, the move-in window', () => {
     expect(filters).toMatchObject({ moveInFrom: null, moveInTo: null, moveInDatedOnly: false });
   });
 });
+
+describe('normalizeListingFilters, listings outside the filters', () => {
+  it('leaves them out unless they are asked for', async () => {
+    expect((await filtersOf({})).includeExploration).toBe(false);
+    expect((await filtersOf({ includeExploration: 'maybe' })).includeExploration).toBe(false);
+    expect((await filtersOf({ includeExploration: 'true' })).includeExploration).toBe(true);
+  });
+});

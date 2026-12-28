@@ -63,6 +63,7 @@ export const NEUTRAL = {
   energy: null,
   relisted: null,
   reduced: null,
+  explore: null,
   hidden: false,
 };
 
@@ -118,6 +119,9 @@ export const FILTER_URL_STATE = {
   energy: { defaultValue: null, codec: parseString },
   relisted: { defaultValue: null, codec: parseNullableBoolean },
   reduced: { defaultValue: null, codec: parseNullableBoolean },
+  // Also show what a job keeps just outside its filters for the roulette. It widens the page instead of
+  // narrowing it, but it changes what is on it, so it is named and removed like every other filter.
+  explore: { defaultValue: null, codec: parseNullableBoolean },
   hidden: { defaultValue: false, codec: parseNullableBoolean },
 };
 
@@ -151,6 +155,7 @@ export const FILTER_KEYS = [
   'down',
   'fiber',
   'mtech',
+  'explore',
   'provider',
   'job',
 ];
@@ -437,6 +442,7 @@ export function toListingsQuery(values) {
       saleEnergyMin: values.energy,
       saleRelistedOnly: values.relisted,
       salePriceReducedOnly: values.reduced,
+      includeExploration: values.explore,
       connectivityMinDown: values.down,
       connectivityFiber: values.fiber,
       connectivityMobileTech: values.mtech,
@@ -550,6 +556,7 @@ export function describeActiveFilters(values, { t, jobs = [], providers = [], lo
     energy: () => t('listings.filterEnergyChip', { label: values.energy }),
     relisted: () => t('listings.filterRelistedOnly'),
     reduced: () => t('listings.filterReducedOnly'),
+    explore: () => t('listings.filterExplore'),
     down: () => t('listings.filterDownstreamOption', { mbit: values.down }),
     fiber: () => t('listings.filterFiberOnly'),
     mtech: () => {

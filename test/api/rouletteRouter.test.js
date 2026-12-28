@@ -20,8 +20,14 @@ import db from '../../lib/services/storage/db.js';
 import roulettePlugin from '../../lib/api/routes/rouletteRouter.js';
 import logger from '../../lib/services/logger.js';
 import { getJob, updateJobFilters } from '../../lib/services/storage/jobStorage.js';
-import { getListingById } from '../../lib/services/storage/listingsStorage.js';
+import {
+  countUnratedListings,
+  getListingById,
+  getUnratedListings,
+} from '../../lib/services/storage/listingsStorage.js';
 import { getUserSettings, upsertSettings } from '../../lib/services/storage/settingsStorage.js';
+import { getRatings, getSuggestions } from '../../lib/services/roulette/rouletteService.js';
+import { normalizeFeedback, normalizeProposals } from '../../lib/mcp/mcpNormalizer.js';
 import { attachScores } from '../../lib/services/score/context.js';
 import { addUsers, createTestDb, forEachDialect } from '../helpers/testDb.js';
 
@@ -111,6 +117,15 @@ forEachDialect((dialect) => {
       expect(JSON.stringify(card)).not.toContain('explore');
       expect((await ask('ana', 'GET', '/next?skip=b')).body.card.id).toBe('a');
       expect((await ask('ana', 'GET', '/next?skip=a,b')).body).toMatchObject({ card: null, left: 2 });
+    });
+
+    it('counts everything left, and reaches past the newest ones once those are skipped', async () => {
+      for (let i = 0; i < 5; i++) await addListing(`l${i}`, { created: i });
+      const params = { jobIds: ['home'], userId: 'ana', limit: 2 };
+      expect((await getUnratedListings(params)).map((row) => row.id)).toEqual(['l4', 'l3']);
+      expect((await getUnratedListings({ ...params, skip: ['l4', 'l3'] })).map((row) => row.id)).toEqual(['l2', 'l1']);
+      await rate('ana', 'l0', 'pass');
+      expect(await countUnratedListings(params)).toBe(4);
     });
 
     it('says how far outside the filters a card is', async () => {
@@ -366,6 +381,26 @@ forEachDialect((dialect) => {
           expect((await ask('ana', 'POST', '/draft-job')).body).toEqual({ ok: true, suggested: false });
         }
       });
+    });
+
+    it('lets an assistant read the ratings and suggestions of the own jobs only', async () => {
+      const outside = [{ limit: 'maxPrice', bound: 6000000, value: 6600000, by: 0.1 }];
+      for (const id of ['a', 'b', 'c', 'd']) {
+        await addListing(id, { price: 6600000, outside, address: `Vej ${id}, 2600 Glostrup` });
+        await rate('ana', id, 'explore', { note: 'a | b' });
+      }
+      const text = (result) => result.content[0].text;
+      const seen = text(normalizeFeedback(await getRatings('bo', { limit: 3 })));
+      expect(seen.match(/worth exploring/g)).toHaveLength(3);
+      expect(seen).toContain('| ana |');
+      expect(seen).toContain('a \\| b');
+      expect(await getRatings('bo', { verdict: 'pass', limit: 50 })).toEqual([]);
+      expect(await getRatings('eve', { limit: 50 })).toEqual([]);
+      expect(await getRatings('eve', { jobId: 'home', limit: 50 })).toEqual([]);
+
+      const suggested = text(normalizeProposals(await getSuggestions('bo', 'pending'), 'pending'));
+      expect(suggested).toMatch(/limit maxPrice:\*\* 6000000 → \d+ \(DKK money\)/);
+      expect(text(normalizeProposals(await getSuggestions('eve', 'pending'), 'pending'))).toContain('No pending');
     });
 
     it('offers no LLM where none is set up', async () => {

@@ -20,6 +20,9 @@ import {
   IconOverview,
   IconSearches,
   IconSidebar,
+  IconDisagreements,
+  IconRoulette,
+  IconSuggestions,
   IconSliders,
 } from '../icons/StrokeIcons.jsx';
 import { useLocation, useNavigate } from 'react-router';
@@ -45,6 +48,9 @@ export const NAV_ICONS = {
   '/listings': IconListings,
   '/map': IconMap,
   '/jobs': IconSearches,
+  '/roulette': IconRoulette,
+  '/roulette/suggestions': IconSuggestions,
+  '/roulette/disagreements': IconDisagreements,
   '/finance': IconFinance,
   '/settings': IconSliders,
   '/admin': IconAdmin,
@@ -192,7 +198,11 @@ export default function Navigation({ isAdmin }) {
             >
               <span className="navigate__itemIcon">{Icon && <Icon />}</span>
               {!collapsed && <span className="navigate__itemLabel">{t(node.labelKey)}</span>}
-              {!collapsed && count != null && <span className="navigate__itemCount">{count}</span>}
+              {!collapsed && count != null && (
+                <span className={`navigate__itemCount${node.badge ? ` navBadge navBadge--${node.badge}` : ''}`}>
+                  {count}
+                </span>
+              )}
             </button>
           );
 

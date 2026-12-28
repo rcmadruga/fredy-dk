@@ -14,6 +14,7 @@ import AreaFilter from './components/areaFilter/AreaFilter';
 import CommuteFilter from './components/CommuteFilter.jsx';
 import ScoreConfig from './components/ScoreConfig.jsx';
 import MarketFilter from './components/MarketFilter.jsx';
+import ExploreMarginSettings from './components/ExploreMarginSettings.jsx';
 import PagingSettings from './components/PagingSettings.jsx';
 import WordListInput from './components/WordListInput.jsx';
 import { toPriceChangeThreshold } from '../../../services/jobs/marketFilter.js';
@@ -159,6 +160,7 @@ function JobMutator({ source }) {
   const defaultMarketFilter = sourceJob?.marketFilter || null;
   const defaultPriceChangeThreshold = sourceJob?.priceChangeThreshold ?? null;
   const defaultPaging = sourceJob?.paging ?? null;
+  const defaultExploreMargin = sourceJob?.exploreMargin ?? null;
   // Deliberately not defaulted for a new job: the user has to say what they are looking for,
   // because it decides which half of their finance profile applies to everything this job finds.
   const defaultDealType = sourceJob?.dealType || null;
@@ -181,6 +183,7 @@ function JobMutator({ source }) {
   const [marketFilter, setMarketFilter] = useState(defaultMarketFilter);
   const [priceChangeThreshold, setPriceChangeThreshold] = useState(defaultPriceChangeThreshold);
   const [paging, setPaging] = useState(defaultPaging);
+  const [exploreMargin, setExploreMargin] = useState(defaultExploreMargin);
   const [dealType, setDealType] = useState(defaultDealType);
   /** Whether the value in the deal type field was guessed rather than chosen. */
   const [dealTypeWasInferred, setDealTypeWasInferred] = useState(false);
@@ -266,6 +269,7 @@ function JobMutator({ source }) {
     if (draft.marketFilter !== undefined) setMarketFilter(draft.marketFilter);
     if (draft.priceChangeThreshold !== undefined) setPriceChangeThreshold(draft.priceChangeThreshold);
     if (draft.paging !== undefined) setPaging(draft.paging);
+    if (draft.exploreMargin !== undefined) setExploreMargin(draft.exploreMargin);
     setDraftRestored(true);
   }, [draftId]);
 
@@ -289,6 +293,7 @@ function JobMutator({ source }) {
       marketFilter,
       priceChangeThreshold,
       paging,
+      exploreMargin,
     };
     // A stored job always "has content", so without this every visit to its form left a copy
     // behind. The next visit restored that copy over whatever had changed in the meantime - a job
@@ -315,6 +320,7 @@ function JobMutator({ source }) {
     marketFilter,
     priceChangeThreshold,
     paging,
+    exploreMargin,
   ]);
 
   // The deal type decides which half of the finance profile applies to everything this job finds,
@@ -359,6 +365,7 @@ function JobMutator({ source }) {
     marketFilter: defaultMarketFilter,
     priceChangeThreshold: defaultPriceChangeThreshold,
     paging: defaultPaging,
+    exploreMargin: defaultExploreMargin,
   };
 
   const discardChanges = () => {
@@ -379,6 +386,7 @@ function JobMutator({ source }) {
     setMarketFilter(baseline.marketFilter);
     setPriceChangeThreshold(baseline.priceChangeThreshold);
     setPaging(baseline.paging);
+    setExploreMargin(baseline.exploreMargin);
     // A guessed deal type is only a guess about a provider that has just been discarded.
     setDealTypeWasInferred(false);
   };
@@ -399,6 +407,7 @@ function JobMutator({ source }) {
     marketFilter,
     priceChangeThreshold,
     paging,
+    exploreMargin,
   };
 
   // Compared, not tracked. Drives the save bar, so a character typed and deleted again closes it
@@ -477,6 +486,7 @@ function JobMutator({ source }) {
       marketFilter,
       priceChangeThreshold,
       paging,
+      exploreMargin,
     },
     { t, formatPrice: (value) => formatEuro(value, locale, currency ?? 'EUR') },
   );
@@ -507,6 +517,7 @@ function JobMutator({ source }) {
         marketFilter,
         priceChangeThreshold,
         paging,
+        exploreMargin,
         dealType,
         enabled,
         jobId: isEdit ? sourceJob.id : null,
@@ -895,6 +906,14 @@ function JobMutator({ source }) {
               helpMode="popover"
             >
               <PagingSettings value={paging} onChange={setPaging} wholeResultProviders={wholeResultProviders} />
+            </SegmentPart>
+
+            <SegmentPart
+              name={t('jobs.mutation.sectionExploreMargin')}
+              helpText={t('jobs.mutation.exploreMarginHelp')}
+              helpMode="popover"
+            >
+              <ExploreMarginSettings value={exploreMargin} onChange={setExploreMargin} />
             </SegmentPart>
 
             <SegmentPart

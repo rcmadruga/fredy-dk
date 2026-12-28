@@ -126,6 +126,17 @@ export const useFredyState = create(
             }
           },
         },
+        roulette: {
+          /** The figures beside the roulette's menu entries. Read again after every rating and answer. */
+          async getCounts() {
+            try {
+              const response = await xhrGet('/api/roulette/counts');
+              set(() => ({ roulette: { counts: response.json } }));
+            } catch (Exception) {
+              console.error('Error while trying to get resource for /api/roulette/counts. Error:', Exception);
+            }
+          },
+        },
         finance: {
           /**
            * Load the derived view of the stored finance profile.
@@ -966,6 +977,7 @@ export const useFredyState = create(
       // Initial state
       const initial = {
         dashboard: { data: null },
+        roulette: { counts: { suggestions: 0, disagreements: 0 } },
         finance: { data: null, loading: false, summary: null },
         notificationAdapter: [],
         notificationChannels: { channels: [], loaded: false },
@@ -998,6 +1010,7 @@ export const useFredyState = create(
       // Expose actions by grouping them per slice
       const actions = {
         dashboard: { ...effects.dashboard },
+        roulette: { ...effects.roulette },
         finance: { ...effects.finance },
         notificationAdapter: { ...effects.notificationAdapter },
         notificationChannels: { ...effects.notificationChannels },

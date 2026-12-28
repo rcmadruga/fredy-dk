@@ -8,87 +8,14 @@ import { Radar } from 'react-chartjs-2';
 import { Tooltip } from '@douyinfe/semi-ui-19';
 import { IconChevronDown, IconChevronRight, IconHelpCircle } from '@douyinfe/semi-icons';
 
-import { CHART_COLORS, registerScoreChart, withAlpha } from '../../../components/cards/chartTheme.js';
+import { registerScoreChart } from '../../../components/cards/chartTheme.js';
+import { buildRadar } from '../../../components/listings/scoreRadar.js';
 import { useCurrencyOf } from '../../../hooks/useCurrencyOf.js';
 import { useTranslation, useLocale } from '../../../services/i18n/i18n.jsx';
 import { bandOf, formatMetricValue, formatTargetBand, radarSpokes } from '../../../services/score/scoreDisplay.js';
 import './ListingScoreCard.less';
 
 registerScoreChart();
-
-/** The marker each spoke gets, so state does not rest on colour alone. */
-const POINT_STYLE = { ok: 'circle', missing: 'rectRot', off: 'crossRot' };
-
-/**
- * chart.js data and options for the radar.
- *
- * Colours are read from the theme at the moment this runs (a canvas cannot inherit them), and the
- * layout is remounted on a theme switch, so this is always built in the theme on screen.
- *
- * @param {Array<{id: string, label: string, value: number, state: 'ok'|'missing'|'off'}>} spokes
- * @param {(key: string, vars?: Record<string, string>) => string} t
- * @returns {{data: Object, options: Object}}
- */
-function buildRadar(spokes, t) {
-  const accent = CHART_COLORS.ACCENT;
-  const fill = (state) => (state === 'ok' ? accent : state === 'missing' ? CHART_COLORS.ELEVATED : 'transparent');
-  const data = {
-    labels: spokes.map((spoke) => spoke.label),
-    datasets: [
-      {
-        label: t('score.title'),
-        data: spokes.map((spoke) => spoke.value),
-        borderColor: accent,
-        backgroundColor: withAlpha(accent, 0.16),
-        borderWidth: 2,
-        pointRadius: 4,
-        pointHoverRadius: 6,
-        pointStyle: spokes.map((spoke) => POINT_STYLE[spoke.state]),
-        pointBackgroundColor: spokes.map((spoke) => fill(spoke.state)),
-        pointBorderColor: spokes.map((spoke) => (spoke.state === 'off' ? CHART_COLORS.MUTED : accent)),
-        pointBorderWidth: 2,
-      },
-    ],
-  };
-  const options = {
-    responsive: true,
-    maintainAspectRatio: false,
-    scales: {
-      r: {
-        min: 0,
-        max: 100,
-        ticks: { display: false, stepSize: 25 },
-        grid: { color: CHART_COLORS.GRID },
-        angleLines: { color: CHART_COLORS.GRID },
-        pointLabels: {
-          color: (context) => (spokes[context.index]?.state === 'off' ? CHART_COLORS.FAINT : CHART_COLORS.TEXT),
-          font: { family: CHART_COLORS.FONT_UI, size: 12 },
-          padding: 6,
-        },
-      },
-    },
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        backgroundColor: CHART_COLORS.ELEVATED,
-        borderColor: CHART_COLORS.GRID_BRIGHT,
-        borderWidth: 1,
-        titleColor: CHART_COLORS.TEXT,
-        bodyColor: CHART_COLORS.MUTED,
-        displayColors: false,
-        callbacks: {
-          label: (context) => {
-            const spoke = spokes[context.dataIndex];
-            if (spoke?.state === 'off') return t('score.groupOff');
-            const value = Math.round(spoke?.value ?? 0);
-            return spoke?.state === 'missing' ? `${value} · ${t('score.groupMissing')}` : String(value);
-          },
-        },
-      },
-    },
-  };
-  return { data, options };
-}
 
 /**
  * One metric inside an expanded group: what was measured, how it scored, and the targets it was

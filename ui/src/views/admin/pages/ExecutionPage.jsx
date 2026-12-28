@@ -11,6 +11,7 @@ import { useMemo } from 'react';
 import { SegmentPart } from '../../../components/segment/SegmentPart';
 import SettingsSaveBar from '../../../components/settingsShell/SettingsSaveBar.jsx';
 import AdminField from '../components/AdminField.jsx';
+import LocalLlmSettings from '../components/LocalLlmSettings.jsx';
 import { useUnsavedWarning } from '../../../hooks/useUnsavedWarning.js';
 import { useSelector } from '../../../services/state/store';
 import { relativeTime } from '../../../services/time/relativeTime.js';
@@ -242,6 +243,8 @@ export default function ExecutionPage() {
           </AdminField>
         </div>
       </SegmentPart>
+
+      <LocalLlmSettings form={form} setField={setField} />
 
       <SettingsSaveBar
         dirty={executionDirty}

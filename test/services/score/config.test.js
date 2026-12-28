@@ -4,7 +4,13 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { MAX_WEIGHT, METRIC_KEYS, readScoreConfig, validateScoreConfig } from '../../../lib/services/score/config.js';
+import {
+  MAX_WEIGHT,
+  METRIC_KEYS,
+  mergeScoreConfig,
+  readScoreConfig,
+  validateScoreConfig,
+} from '../../../lib/services/score/config.js';
 import { METRICS } from '../../../lib/services/score/metrics/index.js';
 import { GROUP_IDS } from '../../../lib/services/score/score.js';
 
@@ -170,5 +176,25 @@ describe('readScoreConfig', () => {
       targets: { 'area.park': { worst: 25 } },
     });
     expect(readScoreConfig(config)).toEqual(config);
+  });
+});
+
+describe('mergeScoreConfig', () => {
+  const job = { groups: { money: 2, area: 1 }, commute: { label: 'Work' } };
+
+  it("lays a person's own figures over the job's, one by one", () => {
+    const overlay = { groups: { area: 3 }, targets: { 'work.commute': { ideal: 20, worst: 42 } } };
+    expect(mergeScoreConfig(job, overlay)).toEqual({
+      groups: { money: 2, area: 3 },
+      targets: { 'work.commute': { ideal: 20, worst: 42 } },
+      commute: { label: 'Work' },
+    });
+    expect(job.groups.area).toBe(1);
+  });
+
+  it('is whichever exists when there is only one', () => {
+    expect(mergeScoreConfig(job, null)).toBe(job);
+    expect(mergeScoreConfig(null, job)).toBe(job);
+    expect(mergeScoreConfig(null, null)).toBeNull();
   });
 });
