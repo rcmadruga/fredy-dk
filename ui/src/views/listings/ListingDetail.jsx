@@ -28,6 +28,7 @@ import ListingFinanceCard from './components/ListingFinanceCard.jsx';
 import ListingRentalCard from './components/ListingRentalCard.jsx';
 import ListingSaleCard from './components/ListingSaleCard.jsx';
 import ListingScoreCard from './components/ListingScoreCard.jsx';
+import ListingFitCard from './components/ListingFitCard.jsx';
 import NearbyStops from '../../components/transit/NearbyStops.jsx';
 import ConnectivityCard from '../../components/connectivity/ConnectivityCard.jsx';
 import ListingActionBar from './components/ListingActionBar.jsx';
@@ -365,6 +366,16 @@ export default function ListingDetail() {
     }
   };
 
+  const handleRate = async (thumb, reasons) => {
+    try {
+      await actions.listingsData.setListingThumb(listing.id, thumb, reasons);
+      await actions.listingsData.getListing(listingId);
+    } catch (e) {
+      console.error('Failed to store the rating:', e);
+      Toast.error(t('fit.toastError'));
+    }
+  };
+
   const handleReactivate = async () => {
     try {
       await actions.listingsData.reactivateListings([listing.id]);
@@ -688,6 +699,7 @@ export default function ListingDetail() {
           {/* The score and its radar. Renders nothing for a listing without one. */}
           <div className="listing-detail__sec--score">
             <ListingScoreCard listing={listing} />
+            <ListingFitCard listing={listing} onRate={handleRate} />
           </div>
 
           {/* A narrow list of departures, which is why it belongs beside the map rather than under

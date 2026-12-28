@@ -17,6 +17,7 @@ import StatusControl from '../../listings/StatusControl.jsx';
 import AffordabilityChip from '../../listings/AffordabilityChip.jsx';
 import { rentIncludesCharges } from '../../../services/finance/rentBasis.js';
 import ListingScoreChip from '../../listings/ListingScoreChip.jsx';
+import ListingFitChip from '../../listings/ListingFitChip.jsx';
 import PriceChangeBadge from '../../listings/PriceChangeBadge.jsx';
 import PricePerSqmBadge from '../../listings/PricePerSqmBadge.jsx';
 import ScamBadge from '../../listings/ScamBadge.jsx';
@@ -120,6 +121,7 @@ const ListingsGrid = ({
                       a second way, and reading the two together is the whole point. */}
                   <PricePerSqmBadge listing={item} />
                   <ListingScoreChip score={item.score} />
+                  <ListingFitChip fit={item.fit} />
                   <AffordabilityChip
                     verdict={item.affordabilityVerdict}
                     dealType={item.dealType}

@@ -540,6 +540,9 @@ export const useFredyState = create(
               console.error('Error while trying to get resource for api/listings/map. Error:', Exception);
             }
           },
+          async setListingThumb(listingId, thumb, reasons) {
+            await xhrPost(`/api/listings/${listingId}/feedback`, { thumb, reasons });
+          },
           async setListingStatus(listingId, status) {
             try {
               await xhrPost(`/api/listings/${listingId}/status`, { status });
