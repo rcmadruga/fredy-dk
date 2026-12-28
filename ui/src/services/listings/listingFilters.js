@@ -46,6 +46,7 @@ export const NEUTRAL = {
   rmin: null,
   rmax: null,
   place: null,
+  kommune: null,
   cur: null,
   job: null,
   active: null,
@@ -90,6 +91,8 @@ export const FILTER_URL_STATE = {
   rmin: { defaultValue: null, codec: parseBound },
   rmax: { defaultValue: null, codec: parseBound },
   place: { defaultValue: null, codec: parseList },
+  // One kommune, as `kommuneOfAddress` names it on the server.
+  kommune: { defaultValue: null, codec: parseString },
   // The currency the price bounds are in. Written together with them, so a bookmarked price filter
   // keeps meaning the same amount when the page later holds listings in more than one currency.
   cur: { defaultValue: null, codec: parseString },
@@ -134,6 +137,7 @@ export const FILTER_URL_STATE = {
 export const FILTER_KEYS = [
   'hidden',
   'active',
+  'kommune',
   'watch',
   'price',
   'sqm',
@@ -419,6 +423,7 @@ export function toListingsQuery(values) {
       minRooms: values.rmin,
       maxRooms: values.rmax,
       places: values.place,
+      kommuneFilter: values.kommune,
       // Sent only with a price bound, like the operator with a technology. On its own it would narrow
       // the page to one currency, which is a filter no chip names.
       currencyFilter: hasMoneyBound(values) ? values[CURRENCY_KEY] : null,
@@ -519,6 +524,7 @@ export function describeActiveFilters(values, { t, jobs = [], providers = [], lo
     size: () => `${rangeText(values, 'size', (value) => formatDecimal(value, locale))} m²`,
     rooms: () =>
       t('listings.filterRoomsValue', { rooms: rangeText(values, 'rooms', (value) => formatDecimal(value, locale)) }),
+    kommune: () => values.kommune,
     place: () => values.place.join(', '),
     status: () =>
       ({

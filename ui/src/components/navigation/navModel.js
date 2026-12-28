@@ -182,6 +182,16 @@ export function resolveActiveKey(tree, pathname) {
   return '/' + (first ?? '');
 }
 
+/**
+ * The listings of one kommune.
+ *
+ * @param {string} kommune
+ * @returns {string}
+ */
+export function kommunePath(kommune) {
+  return `/listings?kommune=${encodeURIComponent(kommune)}`;
+}
+
 /** The two views that filter listings by the same things, see `FILTER_URL_STATE`. */
 const FILTERED_VIEWS = ['/listings', '/map'];
 
