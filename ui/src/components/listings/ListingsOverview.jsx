@@ -15,6 +15,7 @@ import { xhrDelete, xhrPost, errorMessage } from '../../services/xhr.js';
 import { useActions, useSelector } from '../../services/state/store.js';
 import { debounce } from '../../utils';
 import FilterSelect from './FilterSelect.jsx';
+import CitySelect from './CitySelect.jsx';
 import ListingFiltersDrawer from './ListingFiltersDrawer.jsx';
 import ActiveFilterChips from '../filters/ActiveFilterChips.jsx';
 import FilterButton from '../filters/FilterButton.jsx';
@@ -403,6 +404,7 @@ const ListingsOverview = ({ onAddListing } = {}) => {
             the drawer would; a lit chip is left out of the removable row below, so no filter is
             named twice. */}
         <div className="listingsOverview__quick" role="group" aria-label={t('listings.quickFilters')}>
+          <CitySelect value={values.city} cities={listingsData?.cities} onChange={setValues} />
           {QUICK_FILTERS.map((filter) => {
             const on = filter.isOn(values);
             return (

@@ -296,6 +296,8 @@
   "listings.filterPricePerSqm": "Prezzo al m²",
   "listings.filterSize": "Superficie",
   "listings.filterRooms": "Locali",
+  "listings.filterCity": "Città",
+  "listings.filterCityAll": "Tutte le città",
   "listings.filterPlace": "Luogo",
   "listings.filterPlacePlaceholder": "Aggiungi un luogo",
   "listings.filterPlaceHelp": "Cercato come parola intera nell'indirizzo, quindi «Bilk» non trova «Unterbilk». Con più luoghi, l'annuncio deve trovarsi in uno di essi.",

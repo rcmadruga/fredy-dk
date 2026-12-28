@@ -296,6 +296,8 @@
   "listings.filterPricePerSqm": "Price per m²",
   "listings.filterSize": "Living space",
   "listings.filterRooms": "Rooms",
+  "listings.filterCity": "City",
+  "listings.filterCityAll": "All cities",
   "listings.filterPlace": "Place",
   "listings.filterPlacePlaceholder": "Add a place",
   "listings.filterPlaceHelp": "Matched against the address as a whole word, so “Bilk” does not catch “Unterbilk”. With several places, a listing has to be in one of them.",

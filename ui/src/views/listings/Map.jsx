@@ -42,6 +42,7 @@ import { createListingPopupContent, escapeHtml } from './listingPopupContent.jsx
 // component with no props, which fails somewhere inside it rather than where it was written.
 import MapCanvas, { isDarkBasemap } from '../../components/map/Map.jsx';
 import MapLegend from '../../components/map/MapLegend.jsx';
+import CitySelect from '../../components/listings/CitySelect.jsx';
 import MapFilterPanel from './components/MapFilterPanel.jsx';
 import { MARKER_COLORS } from '../../components/map/markerColors.js';
 import { useProviderCountries } from '../../hooks/useProviderCountries.js';
@@ -110,6 +111,7 @@ export default function MapView() {
   const sp = useSearchParams();
   const [searchParams, setSearchParams] = sp;
   const listings = useSelector((state) => state.listingsData.mapListings);
+  const cities = useSelector((state) => state.listingsData.mapCities);
   const userSettings = useSelector((state) => state.userSettings.settings);
   const homeAddresses = useMemo(() => getAddresses(userSettings), [userSettings]);
   const hasHome = homeAddresses.length > 0;
@@ -757,6 +759,9 @@ export default function MapView() {
                     for both views, carried across when switching between them. */}
                 <div className="map-panel__row">
                   <FilterButton activeCount={sharedFilterCount} onClick={() => setFiltersOpen(true)} />
+                </div>
+                <div className="map-panel__row">
+                  <CitySelect value={urlState.city} cities={cities} onChange={setValues} size="small" />
                 </div>
                 <ActiveFilterChips
                   chips={describeActiveFilters(urlState, { t, jobs, providers, locale })}

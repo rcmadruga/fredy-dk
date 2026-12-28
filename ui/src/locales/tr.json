@@ -296,6 +296,8 @@
   "listings.filterPricePerSqm": "m² fiyatı",
   "listings.filterSize": "Yaşam alanı",
   "listings.filterRooms": "Oda",
+  "listings.filterCity": "Şehir",
+  "listings.filterCityAll": "Tüm şehirler",
   "listings.filterPlace": "Yer",
   "listings.filterPlacePlaceholder": "Yer ekle",
   "listings.filterPlaceHelp": "Adreste tam kelime olarak aranır, yani “Bilk” “Unterbilk” ile eşleşmez. Birden fazla yer varsa ilan bunlardan birinde olmalıdır.",

@@ -525,6 +525,7 @@ export const useFredyState = create(
                 listingsData: {
                   ...state.listingsData,
                   mapListings: response.json?.listings || [],
+                  mapCities: response.json?.cities || [],
                   maxPrice: response.json?.maxPrice || 0,
                 },
               }));
@@ -975,6 +976,7 @@ export const useFredyState = create(
           page: 1,
           result: [],
           mapListings: [],
+          mapCities: [],
           currentListing: null,
           maxPrice: 0,
         },
