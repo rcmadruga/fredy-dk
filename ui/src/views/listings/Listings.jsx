@@ -10,6 +10,7 @@ import ListingsOverview from '../../components/listings/ListingsOverview.jsx';
 import Headline from '../../components/headline/Headline.jsx';
 import AddListingModal from './components/AddListingModal.jsx';
 import { useTranslation } from '../../services/i18n/i18n.jsx';
+import { useSearchParams } from 'react-router';
 import { useSelector } from '../../services/state/store.js';
 
 /**
@@ -27,6 +28,8 @@ import { useSelector } from '../../services/state/store.js';
  */
 export default function Listings() {
   const t = useTranslation();
+  const [searchParams] = useSearchParams();
+  const kommune = searchParams.get('kommune');
   const [addVisible, setAddVisible] = useState(false);
   // How many listings the current filters match, from the page the overview has already loaded.
   // Nothing until that page is in: the store starts at zero, and "0 listings" is a claim.
@@ -40,7 +43,7 @@ export default function Listings() {
   return (
     <>
       <Headline
-        text={t('listings.title')}
+        text={kommune ? t('listings.titleIn', { kommune }) : t('listings.title')}
         subtitle={subtitle}
         actions={
           <Tooltip content={t('listings.add.tooltip')} position="bottomRight">

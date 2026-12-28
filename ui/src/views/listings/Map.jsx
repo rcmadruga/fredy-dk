@@ -42,6 +42,7 @@ import { createListingPopupContent, escapeHtml } from './listingPopupContent.jsx
 // component with no props, which fails somewhere inside it rather than where it was written.
 import MapCanvas, { isDarkBasemap } from '../../components/map/Map.jsx';
 import MapLegend from '../../components/map/MapLegend.jsx';
+import KommuneSelect from '../../components/listings/KommuneSelect.jsx';
 import MapFilterPanel from './components/MapFilterPanel.jsx';
 import { MARKER_COLORS } from '../../components/map/markerColors.js';
 import { useProviderCountries } from '../../hooks/useProviderCountries.js';
@@ -110,6 +111,7 @@ export default function MapView() {
   const sp = useSearchParams();
   const [searchParams, setSearchParams] = sp;
   const listings = useSelector((state) => state.listingsData.mapListings);
+  const kommunes = useSelector((state) => state.listingsData.mapKommunes);
   const userSettings = useSelector((state) => state.userSettings.settings);
   const homeAddresses = useMemo(() => getAddresses(userSettings), [userSettings]);
   const hasHome = homeAddresses.length > 0;
@@ -707,7 +709,7 @@ export default function MapView() {
             onControlsChange={handleControlsChange}
             controlsMode="always"
             // This is the map where an address search earns its place: the pins are spread over
-            // whole cities, and "is there anything near here" is the question the page is for.
+            // whole kommunes, and "is there anything near here" is the question the page is for.
             searchable
             transitExtra={
               /* Only offered while the layer it belongs to is on, and indented under it: on its own
@@ -757,6 +759,9 @@ export default function MapView() {
                     for both views, carried across when switching between them. */}
                 <div className="map-panel__row">
                   <FilterButton activeCount={sharedFilterCount} onClick={() => setFiltersOpen(true)} />
+                </div>
+                <div className="map-panel__row">
+                  <KommuneSelect value={urlState.kommune} kommunes={kommunes} onChange={setValues} size="small" />
                 </div>
                 <ActiveFilterChips
                   chips={describeActiveFilters(urlState, { t, jobs, providers, locale })}
