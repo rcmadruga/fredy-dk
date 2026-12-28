@@ -16,9 +16,9 @@ const localeModules = import.meta.glob('../../locales/*.json', { eager: true });
 const resources = {};
 
 /**
- * Build availableLanguages array: [{ code, flag, name, locale }, ...]
+ * Build availableLanguages array: [{ code, flag, name, locale, semiLocale, translationNote }, ...]
  * Uses _meta from each locale file with fallbacks.
- * @type {Array<{code: string, flag: string, name: string, locale: string}>}
+ * @type {Array<{code: string, flag: string, name: string, locale: string, semiLocale: string|null, translationNote: string|null}>}
  */
 const availableLanguages = [];
 
@@ -42,8 +42,10 @@ for (const [path, module] of Object.entries(localeModules)) {
   const name = _meta?.name || code;
   const locale = _meta?.locale || code;
   const semiLocale = _meta?.semiLocale || null;
+  // How the translation was made, in its own language, e.g. that it is AI-made. Shown under the picker.
+  const translationNote = _meta?.translationNote || null;
   localeMap[code] = locale;
-  availableLanguages.push({ code, flag, name, locale, semiLocale });
+  availableLanguages.push({ code, flag, name, locale, semiLocale, translationNote });
 }
 
 if (availableLanguages.length === 0) {

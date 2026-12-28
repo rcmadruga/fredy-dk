@@ -284,6 +284,28 @@ describe('detecting signals', () => {
     expect(detectScamSignals(listing('Vind een nieuwe huurder en ontvang een cadeaubon.'))).toEqual([]);
   });
 
+  it('reads the same fraud in Danish', () => {
+    expect(
+      detectScamSignals(
+        listing('Jeg er desværre i udlandet. Depositum før fremvisning, derefter sender jeg nøglerne med posten.'),
+      ),
+    ).toEqual(['advancePayment', 'keysByPost', 'landlordAbroad']);
+    expect(detectScamSignals(listing('Beløbet skal overføres inden besigtigelsen.'))).toEqual(['advancePayment']);
+    expect(detectScamSignals(listing('Betaling med gavekort eller kryptovaluta.'))).toEqual(['moneyTransferService']);
+    expect(detectScamSignals(listing('Fremvisning er desværre ikke mulig.'))).toEqual(['noViewing']);
+    expect(detectScamSignals(listing('Der er ikke mulighed for fremvisning.'))).toEqual(['noViewing']);
+  });
+
+  it('leaves the Danish honest wordings alone', () => {
+    expect(detectScamSignals(listing('Depositum: 3 måneders husleje. Forudbetalt leje: 1 måned.'))).toEqual([]);
+    expect(detectScamSignals(listing('Huslejen betales månedsvis forud.'))).toEqual([]);
+    expect(detectScamSignals(listing('Betal aldrig depositum før fremvisning!'))).toEqual([]);
+    expect(detectScamSignals(listing('Vi beder ikke om betaling før fremvisning.'))).toEqual([]);
+    expect(detectScamSignals(listing('Vi udlejer ikke uden fremvisning.'))).toEqual([]);
+    expect(detectScamSignals(listing('Nøglerne sendes aldrig, de udleveres ved indflytning.'))).toEqual([]);
+    expect(detectScamSignals(listing('Nye lejere får et gavekort i velkomstgave.'))).toEqual([]);
+  });
+
   it('reads an accent and an elision the way the portal wrote them', () => {
     // Accents get typed, dropped and mangled in turn, and Italian elides by default. A list written
     // without either has to match all of those spellings, or it matches the tidy half of the web.
@@ -429,6 +451,7 @@ describe('reading a listing in the languages of its country', () => {
   it('reads a country in its own languages, English, and the brand names', () => {
     expect(languagesForCountries(['nl']).sort()).toEqual(['any', 'en', 'nl']);
     expect(languagesForCountries(['ch']).sort()).toEqual(['any', 'de', 'en', 'fr', 'it']);
+    expect(languagesForCountries(['dk']).sort()).toEqual(['any', 'da', 'en']);
     expect(languagesForCountries(['pl']).sort()).toEqual(['any', 'en']);
   });
 

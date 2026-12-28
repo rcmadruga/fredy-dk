@@ -301,7 +301,8 @@ password, and the account's passkey is removed too, which switches password sign
   provider taking the ad down. A listing with documents is never cleaned up automatically.
 - Has a blacklist and location exclusions per job, so you never hear about swap-only flats or the
   district you don't want to live in (details below).
-- Comes with a web UI in six languages (English, German, Spanish, French, Italian and Turkish),
+- Comes with a web UI in seven languages (English, German, Spanish, French, Italian, Turkish and
+  Danish, the last one translated by AI),
   configurable search intervals and working hours.
 - Ships an [MCP server](lib/mcp/README.md), so you can ask Claude, ChatGPT or a local LLM about your
   listings.

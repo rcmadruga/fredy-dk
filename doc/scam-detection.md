@@ -33,8 +33,9 @@ fired on a large share of honest listings.
 
 ## Languages
 
-German, English, Italian, Spanish, Portuguese, French and Dutch, which covers every country Fredy
-can search; Dutch is there for funda, Pararius and Kamernet. The same four stories are told in each
+German, English, Italian, Spanish, Portuguese, French, Dutch and Danish, which covers every country Fredy
+can search; Dutch is there for funda, Pararius and Kamernet, Danish for
+Boligsiden, BoligPortal, Lejebolig and Danica Ejendomme. The same four stories are told in each
 of them, so the phrase lists are translations of one another; French also knows the prepaid vouchers
 French frauds ask to be paid in (Transcash, Neosurf, PCS coupons). Dutch money phrases are anchored
 to the viewing (`betaling vóór de bezichtiging`, `Tikkie voor de bezichtiging`), because paying rent
