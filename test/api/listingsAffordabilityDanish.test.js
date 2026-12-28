@@ -9,7 +9,7 @@ import Fastify from 'fastify';
 vi.mock('../../lib/services/storage/listingsStorage.js', () => ({
   queryListings: vi.fn(() => ({ totalNumber: 0, page: 1, result: [] })),
   getAvailableProviders: vi.fn(() => []),
-  getListingCities: vi.fn(() => []),
+  getListingKommunes: vi.fn(() => []),
   getListingCurrencies: vi.fn(() => []),
   getListingById: vi.fn(() => null),
 }));

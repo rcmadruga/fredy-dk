@@ -113,13 +113,20 @@ const isLatest = (key, ticket) => latestTicket[key] === ticket;
 
 export const useFredyState = create(
   logger(
-    loadingTracker((set) => {
+    loadingTracker((set, get) => {
       // Async actions that directly set state (no separate reducer concept)
       const effects = {
         dashboard: {
-          async getDashboard() {
+          /**
+           * @param {string|null} [kommune] What the figures are narrowed to. Left out, the last one
+           *   asked for stays: the navigation refreshes without knowing what the page shows.
+           */
+          async getDashboard(kommune) {
+            if (kommune !== undefined) set((state) => ({ dashboard: { ...state.dashboard, kommune } }));
             try {
-              const response = await xhrGet('/api/dashboard');
+              const narrowed = get().dashboard.kommune;
+              const query = narrowed ? `?kommune=${encodeURIComponent(narrowed)}` : '';
+              const response = await xhrGet(`/api/dashboard${query}`);
               set((state) => ({ dashboard: { ...state.dashboard, data: response.json } }));
             } catch (Exception) {
               console.error('Error while trying to get resource for /api/dashboard. Error:', Exception);
@@ -525,7 +532,7 @@ export const useFredyState = create(
                 listingsData: {
                   ...state.listingsData,
                   mapListings: response.json?.listings || [],
-                  mapCities: response.json?.cities || [],
+                  mapKommunes: response.json?.kommunes || [],
                   maxPrice: response.json?.maxPrice || 0,
                 },
               }));
@@ -966,7 +973,7 @@ export const useFredyState = create(
 
       // Initial state
       const initial = {
-        dashboard: { data: null },
+        dashboard: { data: null, kommune: null },
         finance: { data: null, loading: false, summary: null },
         notificationAdapter: [],
         notificationChannels: { channels: [], loaded: false },
@@ -976,7 +983,7 @@ export const useFredyState = create(
           page: 1,
           result: [],
           mapListings: [],
-          mapCities: [],
+          mapKommunes: [],
           currentListing: null,
           maxPrice: 0,
         },
