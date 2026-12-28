@@ -53,6 +53,24 @@ export default function ListingFitCard({ listing, onRate }) {
         </>
       )}
 
+      {listing.fitOthers?.length > 0 && (
+        <ul className="listing-fit__others">
+          {listing.fitOthers.map((other) => (
+            <li key={other.name}>
+              <span>{other.name}</span>
+              {other.thumb != null && (
+                <span role="img" aria-label={t(other.thumb === 1 ? 'fit.like' : 'fit.dislike')}>
+                  {other.thumb === 1 ? <IconLikeThumb /> : <IconDislikeThumb />}
+                </span>
+              )}
+              {other.score != null && (
+                <span className={`listing-fit__other--${bandOf(other.score)}`}>♥ {other.score}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
       <div className="listing-fit__row">
         {[1, -1].map((thumb) => (
           <Button

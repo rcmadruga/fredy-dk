@@ -37,6 +37,32 @@
     list-style: none;
   }
 
+  &__others {
+    margin: @space-2 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: @space-2;
+    }
+  }
+
+  &__other {
+    &--good {
+      color: @color-success;
+    }
+
+    &--fair {
+      color: @color-warning;
+    }
+
+    &--poor {
+      color: @color-error;
+    }
+  }
+
   &__row {
     display: flex;
     flex-wrap: wrap;
