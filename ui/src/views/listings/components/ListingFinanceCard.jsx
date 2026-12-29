@@ -9,6 +9,7 @@ import { IconArrowRight } from '@douyinfe/semi-icons';
 import { useNavigate } from 'react-router';
 
 import VerdictBanner from '../../finance/components/VerdictBanner.jsx';
+import DanishVerdict from '../../finance/components/DanishVerdict.jsx';
 import ListingPayoffChart from '../../finance/charts/ListingPayoffChart.jsx';
 import { formatEuro } from '../../../components/cards/chartTheme.js';
 import { buildDanishFinanceFacts, buildRentFacts } from '../listingFacts.js';
@@ -191,15 +192,7 @@ function DanishCard({ listing, result, t, locale }) {
         </Button>
       </div>
 
-      <VerdictBanner
-        compact
-        currency="DKK"
-        verdict={result.verdict}
-        share={result.rateShareOfNetIncome}
-        monthlyRate={result.dk.totalMonthly.net}
-        recommendedRate={result.recommendation.recommendedRate}
-        maxPrice={result.recommendation.maxAffordablePrice}
-      />
+      <DanishVerdict compact result={result} />
 
       <dl className="listingFinance__facts">
         {facts.map(({ id, label, value, emphasis, note }) => (

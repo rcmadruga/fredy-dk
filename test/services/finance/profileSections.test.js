@@ -113,3 +113,11 @@ describe('stripSection', () => {
     expect(stripSection(undefined, 'buy')).toEqual({});
   });
 });
+
+describe('the market picked with the country', () => {
+  it('follows a renting save into a stored buying block', () => {
+    const stored = { financing: { equity: 1, market: 'dk' } };
+    const next = mergeSection(stored, 'rent', { rulesCountry: 'de', financing: { equity: 2, market: 'de' } });
+    expect(next.financing).toEqual({ equity: 1, market: 'de' });
+  });
+});

@@ -29,8 +29,9 @@ const { Text } = Typography;
  *
  * @param {Object} props
  * @param {import('../../../types/finance.js').FinanceProfile} props.profile
+ * @param {string} [props.currency='EUR'] What the household figures are in; a listing row says its own.
  */
-export default function AffordabilityPanel({ profile }) {
+export default function AffordabilityPanel({ profile, currency = 'EUR' }) {
   const t = useTranslation();
   const locale = useLocale();
   const navigate = useNavigate();
@@ -66,7 +67,7 @@ export default function AffordabilityPanel({ profile }) {
         sorter: (a, b) => a.price - b.price,
         render: (price, record) => (
           <div className="affordabilityPanel__stacked">
-            <span className="affordabilityPanel__num">{formatEuro(price, locale)}</span>
+            <span className="affordabilityPanel__num">{formatEuro(price, locale, record.currency)}</span>
             <span className="affordabilityPanel__sub">{t(listedPriceKey(record))}</span>
           </div>
         ),
@@ -80,7 +81,7 @@ export default function AffordabilityPanel({ profile }) {
         sorter: (a, b) => a.monthlyPayment - b.monthlyPayment,
         render: (rate, record) => (
           <div className="affordabilityPanel__stacked">
-            <span className="affordabilityPanel__num">{formatEuro(rate, locale)}</span>
+            <span className="affordabilityPanel__num">{formatEuro(rate, locale, record.currency)}</span>
             <span className="affordabilityPanel__sub">
               {t(record.dealType === 'rent' ? 'finance.table.rateIsWarmRent' : 'finance.table.rateIsInstalment')}
             </span>
@@ -142,7 +143,11 @@ export default function AffordabilityPanel({ profile }) {
   const skippedCount = data ? data.skipped.noPrice + data.skipped.incompleteProfile : 0;
   // The scatter plots price against payoff term, which only exists for a purchase. Rentals are
   // in the table and the counters; putting them on this chart would just pile them on the axis.
-  const buyItems = React.useMemo(() => (data?.items ?? []).filter((item) => item.dealType !== 'rent'), [data]);
+  // One price axis means one currency: the household's.
+  const buyItems = React.useMemo(
+    () => (data?.items ?? []).filter((item) => item.dealType !== 'rent' && (item.currency ?? 'EUR') === currency),
+    [data, currency],
+  );
 
   return (
     <SegmentPart name={t('finance.panel.title')} helpText={t('finance.panel.help')}>
@@ -213,7 +218,7 @@ export default function AffordabilityPanel({ profile }) {
             {data.summary.buy?.cheapestAffordable != null && (
               <div className="affordabilityPanel__stat">
                 <span className="affordabilityPanel__stat-value">
-                  {formatEuro(data.summary.buy.cheapestAffordable, locale)}
+                  {formatEuro(data.summary.buy.cheapestAffordable, locale, currency)}
                 </span>
                 <span className="affordabilityPanel__stat-label">{t('finance.panel.cheapest')}</span>
               </div>
@@ -221,7 +226,7 @@ export default function AffordabilityPanel({ profile }) {
             {data.summary.rent?.cheapestAffordable != null && (
               <div className="affordabilityPanel__stat">
                 <span className="affordabilityPanel__stat-value">
-                  {formatEuro(data.summary.rent.cheapestAffordable, locale)}
+                  {formatEuro(data.summary.rent.cheapestAffordable, locale, currency)}
                 </span>
                 <span className="affordabilityPanel__stat-label">{t('finance.panel.cheapestRent')}</span>
               </div>
@@ -234,7 +239,7 @@ export default function AffordabilityPanel({ profile }) {
             </Text>
           )}
 
-          {buyItems.length > 0 && <AffordabilityScatter items={buyItems} />}
+          {buyItems.length > 0 && <AffordabilityScatter items={buyItems} currency={currency} />}
 
           <Table
             className="affordabilityPanel__table"

@@ -33,9 +33,9 @@ describe('the household block and the footer in Denmark mode', () => {
     }
   });
 
-  it('pick the Danish disclaimer with the Danish buying tab, and the German one otherwise', () => {
+  it('pick the Danish disclaimer in Denmark mode on either tab, and the German one otherwise', () => {
     const page = read('views/finance/FinanceCalculator.jsx');
-    expect(page).toContain("activeTab === 'buy' && market === 'dk'");
+    expect(page).toContain('const danishMode = isDanishMarket(draft)');
     expect(page).toContain("danishMode ? 'finance.disclaimerDk' : 'finance.disclaimer'");
   });
 

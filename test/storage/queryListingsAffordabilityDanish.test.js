@@ -25,6 +25,7 @@ const PROFILE = {
   livingCosts: 12000,
   financing: {
     equity: 300000,
+    dk: { grossIncomeYearly: 780000, minDisposable: 14000 },
     bundesland: 'NW',
     purchasePriceThreshold: 30000,
     scenarios: [{ id: 'mid', annualRate: 3.8, tilgung: 2, fixedYears: 10 }],
@@ -33,10 +34,10 @@ const PROFILE = {
 
 const DKK_PROVIDERS = ['boligsiden'];
 
-/** One price, three ejerudgifter: the same number lands in every Danish band. */
+/** A stretch by its debt, a failure by its ejerudgift: every Danish band has a home. */
 const DANISH = [
   { id: 'dk-no-cost', price: 2500000, saleTerms: { ownerCostMonthly: 0 } },
-  { id: 'dk-mid-cost', price: 2500000, saleTerms: { ownerCostMonthly: 4000 } },
+  { id: 'dk-mid-cost', price: 2900000, saleTerms: { ownerCostMonthly: 0 } },
   { id: 'dk-high-cost', price: 2500000, saleTerms: { ownerCostMonthly: 9000 } },
   { id: 'dk-unstated', price: 2000000, saleTerms: null },
   { id: 'dk-far', price: 4000000, saleTerms: null },
@@ -167,7 +168,10 @@ describe('queryListings affordability band with homes priced in kroner', () => {
   });
 
   it('judges Danish homes when the profile has only the Danish half', async () => {
-    const danishOnly = { ...PROFILE, financing: { equity: 300000, market: 'dk' } };
+    const danishOnly = {
+      ...PROFILE,
+      financing: { equity: 300000, market: 'dk', dk: { grossIncomeYearly: 780000, minDisposable: 14000 } },
+    };
     const ids = (
       await listingsStorage.queryListings({
         userId: USER,

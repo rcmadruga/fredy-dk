@@ -4,6 +4,19 @@
  */
 
 /**
+ * Whether a profile is set to Denmark. The market is stored with the buying half; a household that
+ * only saved renting has nothing there, so its country answers. Mirrors the server's
+ * `isDanishMarket`.
+ *
+ * @param {{rulesCountry?: string, financing?: {market?: string}}|null|undefined} profile
+ * @returns {boolean}
+ */
+export function isDanishMarket(profile) {
+  const market = profile?.financing?.market;
+  return market === 'dk' || (market == null && profile?.rulesCountry === 'dk');
+}
+
+/**
  * Which purchase model a link into the calculator asks for.
  *
  * `market` says it outright. A link that names a country's `rules` comes from a home judged with

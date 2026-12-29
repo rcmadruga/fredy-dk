@@ -34,7 +34,7 @@ import { createMcpServer } from '../../lib/mcp/mcpAdapter.js';
 const HOUSEHOLD = {
   personA: { label: 'A', enabled: true, age: 35, primaryIncome: 40000, secondaryIncome: 0 },
   livingCosts: 12000,
-  financing: { equity: 300000 },
+  financing: { equity: 300000, dk: { grossIncomeYearly: 780000 } },
 };
 
 const textOf = (result) => result.content.map((part) => part.text).join('\n');

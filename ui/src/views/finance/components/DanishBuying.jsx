@@ -9,7 +9,7 @@ import { IconCalendar, IconTickCircle } from '@douyinfe/semi-icons';
 import { SegmentPart } from '../../../components/segment/SegmentPart.jsx';
 import KpiCard from '../../../components/cards/KpiCard.jsx';
 import { NumberField } from './ProfileForm.jsx';
-import VerdictBanner from './VerdictBanner.jsx';
+import DanishVerdict from './DanishVerdict.jsx';
 import { formatListingPrice } from '../../../services/price/priceService.js';
 import { formatDecimal } from '../../../services/number/numberService.js';
 import { useTranslation, useLocale } from '../../../services/i18n/i18n.jsx';
@@ -160,6 +160,22 @@ export default function DanishBuying({ financing, result, onChange }) {
               onChange={(equity) => onChange({ equity })}
             />
             <NumberField
+              label={t('finance.dk.grossIncome')}
+              value={own.grossIncomeYearly}
+              step={10000}
+              suffix="kr"
+              allowEmpty
+              help={t('finance.dk.grossIncomeHelp')}
+              onChange={(grossIncomeYearly) => setOwn({ grossIncomeYearly })}
+            />
+            <NumberField
+              label={t('finance.dk.children')}
+              value={own.children ?? 0}
+              step={1}
+              max={20}
+              onChange={(children) => setOwn({ children })}
+            />
+            <NumberField
               label={t('finance.dk.valuation')}
               value={own.publicValuation}
               step={25000}
@@ -295,6 +311,20 @@ export default function DanishBuying({ financing, result, onChange }) {
                     onChange={(bidragPct) => setBand(index, bidragPct)}
                   />
                 ))}
+                {[
+                  ['maxDebtFactor', 0.1],
+                  ['stretchDebtFactor', 0.1],
+                  ['minDisposable', 500],
+                ].map(([key, step]) => (
+                  <NumberField
+                    key={key}
+                    label={t(`finance.dk.${key}`)}
+                    value={own[key] ?? result?.bank?.limits?.[key] ?? null}
+                    step={step}
+                    suffix={key === 'minDisposable' ? 'kr' : undefined}
+                    onChange={(next) => setOwn({ [key]: next })}
+                  />
+                ))}
                 <NumberField
                   label={t('finance.dk.lenderFees')}
                   value={value('lenderFees')}
@@ -361,16 +391,7 @@ export default function DanishBuying({ financing, result, onChange }) {
       </Col>
 
       <Col xs={24} lg={14} xl={15}>
-        {dk != null && hasIncome && hasPrice && (
-          <VerdictBanner
-            currency="DKK"
-            verdict={result.verdict}
-            share={result.rateShareOfNetIncome}
-            monthlyRate={dk.totalMonthly.net}
-            recommendedRate={result.recommendation.recommendedRate}
-            maxPrice={result.recommendation.maxAffordablePrice}
-          />
-        )}
+        {dk != null && hasIncome && hasPrice && <DanishVerdict result={result} />}
 
         <Row gutter={[16, 16]} className="finance__kpi-row">
           <Col xs={24} sm={12}>
@@ -392,7 +413,7 @@ export default function DanishBuying({ financing, result, onChange }) {
               color="green"
               value={dk != null && hasIncome ? kr(result.recommendation.maxAffordablePrice, locale) : noData}
               icon={<IconTickCircle />}
-              description={t('finance.kpi.maxPriceDesc')}
+              description={t('finance.dk.maxPriceDesc')}
             />
           </Col>
         </Row>
@@ -406,12 +427,6 @@ export default function DanishBuying({ financing, result, onChange }) {
               </div>
             ))}
           </div>
-        )}
-
-        {dk != null && hasPrice && dk.cashShortfall > 0 && (
-          <Text type="warning" size="small" className="finance__tab-lead">
-            {t('finance.dk.cashShortfall', { amount: kr(dk.cashShortfall, locale) })}
-          </Text>
         )}
 
         {dk != null && hasPrice && (
