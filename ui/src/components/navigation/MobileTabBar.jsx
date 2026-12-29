@@ -13,7 +13,7 @@ import { useNavCounts } from './useNavFigures.js';
 import './MobileNav.less';
 
 /**
- * The phone's tab bar: the four places people open daily, along the bottom edge, one tap away.
+ * The phone's tab bar: the five places people open daily, along the bottom edge, one tap away.
  *
  * The same rule for the current entry as the sidebar's (`resolveActiveKey`), so a listing's detail
  * page still marks Listings, and the same signal: a filled pill in the text colour, nothing red.

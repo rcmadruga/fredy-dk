@@ -352,6 +352,10 @@ Contrast is not a matter of taste here: the light accent is two steps darker tha
 (`#b04a3f` against `#c0564a`) because the dark red that carries white text at 4.5:1 on near-black
 falls below AA against paper, and every primary button in the app depends on it.
 
+### Roulette
+
+`/roulette` (`lib/api/routes/rouletteRouter.js`, `ui/src/views/roulette/`) deals one unjudged listing at a time from the user's own and shared jobs. It stores nothing of its own: verdicts go through the listing page's feedback route into `listing_feedback`, which the "fits you" score learns from. The "fits you" number is left off the card so it cannot sway the answer.
+
 ### MCP server
 
 Two transports:

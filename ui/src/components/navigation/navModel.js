@@ -58,7 +58,7 @@ import { carryFilters } from '../../services/listings/listingFilters.js';
  * carries its own sections, so a submenu here would name the same places twice - once in the
  * sidebar and again inside the page.
  *
- * On a phone the four places people open daily, mostly right after a notification, are the tab bar.
+ * On a phone the five places people open daily are the tab bar.
  * The financing is not among them: it is only of use while buying, so it goes into the menu with the
  * settings.
  *
@@ -69,6 +69,7 @@ export const NAV_TREE = [
   { key: '/jobs', labelKey: 'nav.jobs', section: 'work', mobileTab: true },
   { key: '/listings', labelKey: 'nav.listings', section: 'work', mobileTab: true },
   { key: '/map', labelKey: 'nav.map', section: 'work', mobileTab: true },
+  { key: '/roulette', labelKey: 'nav.roulette', section: 'work', mobileTab: true },
   { key: '/finance', labelKey: 'nav.finance', section: 'work' },
   { key: '/settings', labelKey: 'nav.settings', section: 'personal' },
   { key: '/admin', labelKey: 'nav.administration', section: 'instance', adminOnly: true },
