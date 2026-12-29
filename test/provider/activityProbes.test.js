@@ -42,17 +42,13 @@ afterEach(() => {
 });
 
 /**
- * These two portals ask robots to stay away, so what they answer for an ad that is gone was not
- * measured. Their deleted ads stay online.
  */
-const WITHOUT_PROBE = ['boligportal', 'boligsiden'];
-
 describe('every provider', () => {
   it('has a probe, or its deleted ads stay online forever', async () => {
     const without = (await getProviders())
       .filter(({ config }) => config.activityProbe == null && config.browserActivityProbe == null)
       .map(({ metaInformation }) => metaInformation.id);
-    expect(without.sort()).toEqual(WITHOUT_PROBE);
+    expect(without).toEqual([]);
   });
 });
 
@@ -284,5 +280,73 @@ describe('activityProbe() of Danica Ejendomme', () => {
   ])('gives no answer when %s', async (_, reply) => {
     const { activityProbe } = await load(reply);
     await expect(activityProbe(at('12160000118'))).resolves.toBe(-1);
+  });
+});
+
+/**
+ * A case's own address answers with a bot check, so the search of the postcode answers instead.
+ * Measured on 2026-12-29.
+ */
+describe('activityProbe() of Boligsiden', () => {
+  const at = (slug) => `https://www.boligsiden.dk/adresse/${slug}`;
+  const HERE = 'nyborgvej-18-0-tv-5000-odense-c';
+  const cases = (slugs, total = slugs.length) => ({
+    ok: true,
+    json: async () => ({ totalHits: total, cases: slugs.map((slug) => ({ slug, address: {} })) }),
+  });
+  const load = async (reply) => {
+    const activityProbe = await loadProbe('boligsiden');
+    const searchFetch = vi.fn(reply);
+    vi.stubGlobal('fetch', searchFetch);
+    return { activityProbe, searchFetch };
+  };
+
+  it('goes by the homes on sale in the postcode, read once for many adverts', async () => {
+    const { activityProbe, searchFetch } = await load(async () => cases([HERE]));
+    const answers = await Promise.all([at(HERE), at('nyborgvej-99-5000-odense-c')].map(activityProbe));
+    expect(answers).toEqual([1, 0]);
+    expect(searchFetch).toHaveBeenCalledTimes(1);
+    expect(searchFetch.mock.calls[0][0]).toContain('zipCodes=5000&');
+  });
+
+  it('leaves an agent page alone, without asking', async () => {
+    const { activityProbe, searchFetch } = await load(async () => cases([HERE]));
+    await expect(activityProbe('https://www.edc.dk/sag/?sagsnr=50007074')).resolves.toBe(1);
+    expect(searchFetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['the search fails', async () => ({ ok: false, status: 503 })],
+    ['the network fails', async () => Promise.reject(new Error('offline'))],
+    ['the search is empty', async () => cases([])],
+    ['there is more than what was read', async () => cases(['x-1-5000-odense-c'], 100000)],
+  ])('gives no answer when %s', async (_, reply) => {
+    const { activityProbe } = await load(reply);
+    await expect(activityProbe(at(HERE))).resolves.toBe(-1);
+  });
+});
+
+/** What BoligPortal answered on 2026-12-29. */
+describe('browserActivityProbe() of BoligPortal', () => {
+  const link = 'https://www.boligportal.dk/lejligheder/hiller%C3%B8d/23m2-1-vaer-id-5671615';
+  const rented = 'https://www.boligportal.dk/lejligheder/hiller%C3%B8d/?ad_rented_out_redirect=RENTED_OUT_APPROVED';
+  const browserShowing = (status, url = link, title = 'Lejlighed') => ({
+    newPage: async () => ({
+      goto: async () => ({ status: () => status }),
+      title: async () => title,
+      url: () => url,
+      close: async () => {},
+    }),
+  });
+
+  it.each([
+    ['is up', 200, link, 'Lejlighed', 1],
+    ['was renamed', 200, 'https://www.boligportal.dk/lejligheder/aarhus/69m2-3-vaer-id-5671615', 'Lejlighed', 1],
+    ['was removed', 404, link, 'Siden blev ikke fundet (404)', 0],
+    ['is let', 200, rented, 'Lejligheder', 0],
+    ['is behind a bot wall', 403, link, 'Just a moment...', -1],
+  ])('an advert that %s', async (_, status, url, title, expected) => {
+    const probe = await (await import(`${root}/lib/provider/boligportal.js`)).config.browserActivityProbe;
+    await expect(probe(link, browserShowing(status, url, title))).resolves.toBe(expected);
   });
 });

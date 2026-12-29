@@ -30,6 +30,7 @@ const PROFILE = {
   financing: {
     purchasePrice: 0,
     equity: 300000,
+    dk: { grossIncomeYearly: 780000 },
     bundesland: 'NW',
     scenarios: [{ id: 'mid', annualRate: 3.8, tilgung: 2, fixedYears: 10 }],
   },

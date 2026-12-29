@@ -312,3 +312,11 @@ export const IconBug = (props) => (
     <path d="M9 8a3 3 0 0 1 6 0M12 12v8M3 13h4M17 13h4M4 8l3 2M20 8l-3 2M4 19l3-2M20 19l-3-2" />
   </Stroke>
 );
+
+/** Two cards, one turned: the stack the roulette deals from. */
+export const IconRoulette = (props) => (
+  <Stroke {...props}>
+    <rect x="8" y="5" width="11" height="15" rx="2" />
+    <path d="M5 17.5 3.2 7.6A2 2 0 0 1 4.8 5.3L5.5 5.2M11.5 12.5l1.6 1.6 3-3.4" />
+  </Stroke>
+);

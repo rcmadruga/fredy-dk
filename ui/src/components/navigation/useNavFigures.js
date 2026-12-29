@@ -36,7 +36,12 @@ export function isRunOverdue(nextRun, now = Date.now()) {
  */
 export function useNavCounts() {
   const jobCount = useSelector((state) => state.jobsData.jobs?.length ?? null);
-  const listingCount = useSelector((state) => state.dashboard.data?.kpis?.numberOfActiveListings ?? null);
+  // The kommunes add up to the whole only when every address has a postcode, so the total is its own
+  // figure, which a dashboard narrowed to one kommune must not replace.
+  const listingCount = useSelector(
+    (state) =>
+      state.dashboard.data?.kpis?.allActiveListings ?? state.dashboard.data?.kpis?.numberOfActiveListings ?? null,
+  );
   return { '/jobs': jobCount, '/listings': listingCount };
 }
 

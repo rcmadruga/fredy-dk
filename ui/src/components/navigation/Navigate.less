@@ -84,6 +84,40 @@
     gap: 2px;
   }
 
+  &__sublist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    // Scrolls on its own, so a long list never pushes the entries below it off the screen.
+    max-height: 32vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+    padding-left: @space-6;
+  }
+
+  &__subitem {
+    display: flex;
+    align-items: center;
+    gap: @space-3;
+    width: 100%;
+    flex-shrink: 0;
+    padding: @space-1 10px;
+    border: none;
+    border-radius: @radius-chip;
+    background: none;
+    color: @color-muted;
+    font: inherit;
+    font-size: @text-xs;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &--active {
+      background: @color-surface;
+      color: @color-text;
+    }
+  }
+
   &__separator {
     height: 1px;
     margin: @space-4 10px;

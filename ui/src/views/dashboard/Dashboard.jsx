@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { Button, Toast, Tooltip, Typography } from '@douyinfe/semi-ui-19';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { IconPlusCircle } from '@douyinfe/semi-icons';
 
 import { useSelector, useActions } from '../../services/state/store';
@@ -19,6 +19,7 @@ import ProviderShareChart from '../../components/cards/ProviderShareChart.jsx';
 import TrendBars from './components/TrendBars.jsx';
 import LatestListings from './components/LatestListings.jsx';
 import JobsPanel from './components/JobsPanel.jsx';
+import KommuneSelect from '../../components/listings/KommuneSelect.jsx';
 import Headline from '../../components/headline/Headline.jsx';
 import DatabaseChoiceCard from '../../components/databaseChoice/DatabaseChoiceCard.jsx';
 
@@ -49,6 +50,13 @@ export default function Dashboard() {
   const locale = useLocale();
   const actions = useActions();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const kommune = searchParams.get('kommune');
+  // Every way from here into the listings keeps the kommune.
+  const listingsPath = (params = {}) => {
+    const query = new URLSearchParams({ ...params, ...(kommune ? { kommune } : {}) }).toString();
+    return query === '' ? '/listings' : `/listings?${query}`;
+  };
   const dashboard = useSelector((state) => state.dashboard.data);
   const jobs = useSelector((state) => state.jobsData.jobs);
   const providers = useSelector((state) => state.provider);
@@ -63,7 +71,10 @@ export default function Dashboard() {
   const canRunPriceTracker = currentUser?.isAdmin === true && generalSettings?.priceTrackingEnabled === true;
 
   React.useEffect(() => {
-    actions.dashboard.getDashboard();
+    actions.dashboard.getDashboard(kommune);
+  }, [kommune]);
+
+  React.useEffect(() => {
     // The jobs panel and the attention list read the job list, which App loads once at start-up.
     // Without a reload here each row's "last run" is as old as the tab.
     actions.jobsData.getJobs();
@@ -206,6 +217,14 @@ export default function Dashboard() {
 
       <DatabaseChoiceCard />
 
+      <div className="dashboard__kommune">
+        <KommuneSelect
+          value={kommune}
+          kommunes={dashboard?.kommunes}
+          onChange={({ kommune: picked }) => setSearchParams(picked ? { kommune: picked } : {}, { replace: true })}
+        />
+      </div>
+
       {/* Only when there is something to say. A permanent notice reading "all good" is one people
           stop looking at, which defeats the point of having one. */}
       {attention.length > 0 && (
@@ -236,13 +255,13 @@ export default function Dashboard() {
         providerNames={providerNames}
         total={kpis.numberOfActiveListings ?? 0}
         onOpen={(id) => navigate(`/listings/listing/${id}`)}
-        onOpenAll={() => navigate('/listings')}
+        onOpenAll={() => navigate(listingsPath())}
       />
 
       {/* The standing figures, as one line between two rules. Every one is a way into the thing it
           counts. */}
       <section className="dashboard__kpis" aria-label={t('dashboard.title')}>
-        <button type="button" className="dashboard__kpi" onClick={() => navigate('/listings')}>
+        <button type="button" className="dashboard__kpi" onClick={() => navigate(listingsPath())}>
           <span className="dashboard__kpiLabel">{t('dashboard.kpiListings')}</span>
           <span className="dashboard__kpiValue">
             {!kpis.numberOfActiveListings ? '---' : kpis.numberOfActiveListings}
@@ -255,7 +274,7 @@ export default function Dashboard() {
             })}
           </span>
         </button>
-        <button type="button" className="dashboard__kpi" onClick={() => navigate('/listings')}>
+        <button type="button" className="dashboard__kpi" onClick={() => navigate(listingsPath())}>
           <span className="dashboard__kpiLabel">{t('dashboard.kpiNew7')}</span>
           {/* Not the `!value` guard the other figures use: a week that found nothing is a fact about
               the search, and hiding it behind a dash is the failure this figure exists to show. */}
@@ -275,7 +294,11 @@ export default function Dashboard() {
             )}
           </span>
         </button>
-        <button type="button" className="dashboard__kpi" onClick={() => navigate('/listings?sort=price&dir=asc')}>
+        <button
+          type="button"
+          className="dashboard__kpi"
+          onClick={() => navigate(listingsPath({ sort: 'price', dir: 'asc' }))}
+        >
           <span className="dashboard__kpiLabel">{t('dashboard.kpiMedianPrice')}</span>
           <span className="dashboard__kpiValue">
             {!kpis.medianPriceOfListings
@@ -293,7 +316,7 @@ export default function Dashboard() {
           )}
           {mixedCurrencies && <span className="dashboard__kpiMeta">{t('dashboard.kpiMixedCurrencies')}</span>}
         </button>
-        <button type="button" className="dashboard__kpi" onClick={() => navigate('/listings')}>
+        <button type="button" className="dashboard__kpi" onClick={() => navigate(listingsPath())}>
           <span className="dashboard__kpiLabel">{t('dashboard.kpiMedianSqm')}</span>
           <span className="dashboard__kpiValue">
             {kpis.medianPricePerSqm == null

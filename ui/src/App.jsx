@@ -42,6 +42,7 @@ const JobMutation = lazy(() => import('./views/jobs/mutation/JobMutation'));
 const Listings = lazy(() => import('./views/listings/Listings.jsx'));
 const ListingDetail = lazy(() => import('./views/listings/ListingDetail.jsx'));
 const MapView = lazy(() => import('./views/listings/Map.jsx'));
+const Roulette = lazy(() => import('./views/roulette/Roulette.jsx'));
 const FinanceCalculator = lazy(() => import('./views/finance/FinanceCalculator.jsx'));
 const SettingsLayout = lazy(() => import('./views/settings/SettingsLayout'));
 const SettingsIndex = lazy(() => import('./views/settings/SettingsIndex.jsx'));
@@ -275,6 +276,7 @@ export default function FredyApp() {
                       <Route path="/listings" element={<Listings />} />
                       <Route path="/listings/listing/:listingId" element={<ListingDetail />} />
                       <Route path="/map" element={<MapView />} />
+                      <Route path="/roulette" element={<Roulette />} />
                       <Route path="/finance" element={<FinanceCalculator />} />
 
                       {/* Settings that belong to whoever is signed in. No guard: they are theirs.

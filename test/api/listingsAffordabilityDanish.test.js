@@ -9,6 +9,7 @@ import Fastify from 'fastify';
 vi.mock('../../lib/services/storage/listingsStorage.js', () => ({
   queryListings: vi.fn(() => ({ totalNumber: 0, page: 1, result: [] })),
   getAvailableProviders: vi.fn(() => []),
+  getListingKommunes: vi.fn(() => []),
   getListingCurrencies: vi.fn(() => []),
   getListingById: vi.fn(() => null),
 }));
@@ -37,6 +38,7 @@ const PROFILE = {
   livingCosts: 12000,
   financing: {
     equity: 300000,
+    dk: { grossIncomeYearly: 900000, minDisposable: 14000 },
     bundesland: 'NW',
     purchasePriceThreshold: 30000,
     scenarios: [{ id: 'mid', annualRate: 3.8, tilgung: 2, fixedYears: 10 }],
@@ -85,7 +87,7 @@ describe('the verdict on a listing row', () => {
     const verdictOf = (id) => result.find((row) => row.id === id).affordabilityVerdict;
 
     // 3,000,000 is between the German ceilings, but the Danish home's ejerudgift pushes its monthly
-    // cost past the Danish 35-40 % band.
+    // cost past what the household has to have left over.
     expect(verdictOf('de-1')).toBe('stretch');
     expect(verdictOf('dk-1')).toBe('unaffordable');
   });

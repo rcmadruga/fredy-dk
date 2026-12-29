@@ -1,7 +1,37 @@
 {
   "schemaVersion": 1,
-  "releasedVersion": "32.3.1-dk.1",
+  "releasedVersion": "32.3.1-dk.4",
   "releases": [
+    {
+      "version": "32.3.1-dk.4",
+      "date": "2026-12-29",
+      "entries": [
+        {
+          "title": "fix(finance): Denmark in the country list, and Danish bank tests for buying",
+          "text": "<ul><li><b>Roulette</b>: go through new listings one by one and teach &quot;Fits you&quot; with 👍 or 👎.</li><li><b>Denmark</b> is now in the country list on the Financing page, and the whole page follows it in kroner.</li><li>A Danish home for sale is now judged like a bank does it: <b>gældsfaktor</b>, <b>rådighedsbeløb</b> and cash. Enter your yearly income before tax under Financing, Buying to see verdicts again.</li></ul>"
+        }
+      ]
+    },
+    {
+      "version": "32.3.1-dk.3",
+      "date": "2026-12-28",
+      "entries": [
+        {
+          "title": "Kommune filter and a \"Fits you\" score",
+          "text": "<ul><li>See and filter listings by <b>kommune</b>, from the menu, the listings, the map and the dashboard.</li><li><b>Fits you</b>: rate listings with 👍/👎 and, after about ten ratings, Fredy shows how well each new one matches your taste.</li></ul>"
+        }
+      ]
+    },
+    {
+      "version": "32.3.1-dk.2",
+      "date": "2026-12-27",
+      "entries": [
+        {
+          "title": "Fix Boligsiden links and job saving, and the Denmark map box on phones",
+          "text": "<ul><li><b>Boligsiden links</b> open the home&#39;s page again, including listings already stored.</li><li><b>Jobs with a Boligsiden search</b> can be saved again.</li><li><b>On a phone</b>, the Denmark box no longer covers the map. It starts folded.</li></ul>"
+        }
+      ]
+    },
     {
       "version": "32.3.1-dk.1",
       "date": "2026-12-27",

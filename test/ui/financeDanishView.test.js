@@ -18,9 +18,10 @@ const card = read('ui/src/views/listings/components/ListingFinanceCard.jsx');
 const detail = read('ui/src/views/listings/ListingDetail.jsx');
 
 describe('the buying tab has a Danish variant', () => {
-  it('switches model with a stored choice, German by default', () => {
-    expect(page).toMatch(/draft\.financing\?\.market === 'dk' \? 'dk' : 'de'/);
-    expect(page).toMatch(/patchFinancing\(\{ market: event\.target\.value \}\)/);
+  it('is picked in the country list and stored, German by default', () => {
+    expect(page).toMatch(/const danishMode = isDanishMarket\(draft\)/);
+    expect(page).toMatch(/countries=\{\[\.\.\.ruleCountries\.filter\(\(code\) => code !== 'dk'\), 'dk'\]\}/);
+    expect(page).toMatch(/patchFinancing\(\{ market: code === 'dk' \? 'dk' : 'de' \}\)/);
     expect(page).toMatch(/<DanishBuying/);
   });
 

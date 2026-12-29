@@ -16,7 +16,7 @@ import { VersionLine } from '../footer/FredyFooter.jsx';
 import { IconBell, IconChevronRight, IconLogout } from '../icons/StrokeIcons.jsx';
 import logout from '../logout/Logout.jsx';
 import NewsHistory from '../news/NewsHistory.jsx';
-import { mobileMenuOf, navTreeFor, resolveActiveKey } from './navModel.js';
+import { kommunePath, mobileMenuOf, navTreeFor, resolveActiveKey } from './navModel.js';
 import { NAV_ICONS } from './Navigation.jsx';
 import { isRunOverdue } from './useNavFigures.js';
 
@@ -63,6 +63,7 @@ export default function MobileMenu({ open, onClose, onNavigate, isAdmin, nextRun
   const location = useLocation();
   const width = useScreenWidth();
   const username = useSelector((state) => state.user.currentUser?.username);
+  const kommunes = useSelector((state) => state.dashboard.data?.kommunes);
 
   const tree = navTreeFor(isAdmin);
   const activeKey = resolveActiveKey(tree, location.pathname);
@@ -102,6 +103,27 @@ export default function MobileMenu({ open, onClose, onNavigate, isAdmin, nextRun
             </button>
           );
         })}
+
+        {kommunes?.length > 0 && (
+          <>
+            <div className="mobileMenu__separator" />
+            <div className="mobileMenu__heading">{t('nav.listings')}</div>
+            {kommunes.map(({ name, count }) => (
+              <button
+                key={name}
+                type="button"
+                className="mobileMenu__row"
+                onClick={() => onNavigate(kommunePath(name))}
+              >
+                <span className="mobileMenu__icon" />
+                <span className="mobileMenu__text">
+                  <span className="mobileMenu__label">{name}</span>
+                </span>
+                <span>{count}</span>
+              </button>
+            ))}
+          </>
+        )}
 
         <div className="mobileMenu__separator" />
 

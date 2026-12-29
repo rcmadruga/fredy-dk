@@ -183,6 +183,7 @@ describe('money.affordable', () => {
       financing: {
         equity: 300000,
         market: 'dk',
+        dk: { grossIncomeYearly: 780000 },
         bundesland: 'NW',
         scenarios: [{ id: 'mid', annualRate: 3.8, tilgung: 2, fixedYears: 10 }],
       },

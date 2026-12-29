@@ -52,8 +52,16 @@ const RENT_SURCHARGES = Object.freeze({
  * @param {import('../../../types/finance.js').RentThresholds|null} props.thresholds Rent ceilings for the draft.
  * @param {string} [props.surchargeField] Where the user's rules keep the rent surcharge, from the server.
  * @param {(patch: Object) => void} props.onChange Shallow-merged into profile.renting.
+ * @param {string} [props.currency] ISO 4217 code of the household's figures.
  */
-export default function RentPanel({ profile, budget, thresholds, surchargeField = 'nebenkostenPct', onChange }) {
+export default function RentPanel({
+  profile,
+  budget,
+  thresholds,
+  surchargeField = 'nebenkostenPct',
+  onChange,
+  currency,
+}) {
   const t = useTranslation();
   const surcharge = (RENT_SURCHARGES[surchargeField] ?? RENT_SURCHARGES.nebenkostenPct)(t);
   const locale = useLocale();
@@ -62,7 +70,10 @@ export default function RentPanel({ profile, budget, thresholds, surchargeField 
   // different figures (cold as most listings quote it, warm as paid and as a rent quoted with the
   // charges in it is judged), each with the band above the comfortable one, and plain cash flow
   // that ignores the rule entirely.
-  const facts = rentCeilingFacts(thresholds, budget, { locale, formatEuro });
+  const facts = rentCeilingFacts(thresholds, budget, {
+    locale,
+    formatEuro: (value, valueLocale) => formatEuro(value, valueLocale, currency),
+  });
 
   // The one input and the ceilings it moves share a card. Two cards for a single percentage
   // field made the tab look like a form with a report attached, when it is really one question.
@@ -112,6 +123,7 @@ export default function RentPanel({ profile, budget, thresholds, surchargeField 
             budget={budget}
             monthlyRate={thresholds.warmAffordable}
             rateLabel={t('finance.budget.warmRent')}
+            currency={currency}
           />
         </>
       )}

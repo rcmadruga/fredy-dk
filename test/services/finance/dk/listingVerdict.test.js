@@ -23,6 +23,7 @@ const PROFILE = {
   financing: {
     equity: 300000,
     market: 'dk',
+    dk: { grossIncomeYearly: 780000, minDisposable: 14000 },
     bundesland: 'NW',
     scenarios: [{ id: 'mid', annualRate: 3.8, tilgung: 2, fixedYears: 10 }],
   },
@@ -45,13 +46,13 @@ describe('danishVerdictForListing', () => {
     // the Danish loans. Judged the Danish way it is affordable with no ejerudgift and out of reach with one.
     const thresholds = thresholdsFor(PROFILE);
     expect(verdictForListing(3000000, 'buy', thresholds)).toBe('stretch');
-    expect(danishVerdictForListing(home(3000000), PROFILE)).toBe('affordable');
-    expect(danishVerdictForListing(home(3000000, 4000), PROFILE)).toBe('unaffordable');
+    expect(danishVerdictForListing(home(2800000), PROFILE)).toBe('affordable');
+    expect(danishVerdictForListing(home(2800000, 4000), PROFILE)).toBe('unaffordable');
   });
 
-  it("uses the advert's own ejerudgift, so one price can land in every band", () => {
+  it("uses the advert's own ejerudgift, and the debt for the stretch band", () => {
     expect(danishVerdictForListing(home(2500000, 0), PROFILE)).toBe('affordable');
-    expect(danishVerdictForListing(home(2500000, 4000), PROFILE)).toBe('stretch');
+    expect(danishVerdictForListing(home(2900000, 0), PROFILE)).toBe('stretch');
     expect(danishVerdictForListing(home(2500000, 9000), PROFILE)).toBe('unaffordable');
   });
 
@@ -72,14 +73,14 @@ describe('danishVerdictForListing', () => {
 
 describe('scoreDanishListing', () => {
   it('returns the sweep shape in kroner, with the same verdict as the chip', () => {
-    const listing = { ...home(2500000, 4000), title: 'Villa', address: 'Vej 1' };
+    const listing = { ...home(2900000, 0), title: 'Villa', address: 'Vej 1' };
     const scored = scoreDanishListing(listing, PROFILE);
     expect(scored).toMatchObject({
       id: listing.id,
       title: 'Villa',
       address: 'Vej 1',
       currency: 'DKK',
-      price: 2500000,
+      price: 2900000,
       verdict: 'stretch',
     });
     expect(scored.verdict).toBe(danishVerdictForListing(listing, PROFILE));
@@ -107,7 +108,10 @@ describe('danishBandFor', () => {
   });
 
   it('still filters when only the Danish half of the profile is there', () => {
-    const danishOnly = { ...PROFILE, financing: { equity: 300000, market: 'dk' } };
+    const danishOnly = {
+      ...PROFILE,
+      financing: { equity: 300000, market: 'dk', dk: { grossIncomeYearly: 780000, minDisposable: 14000 } },
+    };
     expect(affordabilityBandFor('affordable', danishOnly)).toBeNull();
     expect(danishBandFor('affordable', danishOnly, ['boligsiden']).providers).toEqual(['boligsiden']);
   });
