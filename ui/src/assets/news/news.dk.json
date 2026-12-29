@@ -1,7 +1,17 @@
 {
   "schemaVersion": 1,
-  "releasedVersion": "32.3.1-dk.6",
+  "releasedVersion": "32.3.1-dk.7",
   "releases": [
+    {
+      "version": "32.3.1-dk.7",
+      "date": "2026-12-29",
+      "entries": [
+        {
+          "title": "feat(map): outline the filtered kommunes on the map, filter by several",
+          "text": "<ul><li><b>Kommunes on the map</b>: filter by one or more kommunes and the map outlines and names each of them.</li><li>A listing&#39;s page now shows which <b>kommune</b> it is in, and its mini-map outlines it.</li><li>Deleting a listing no longer resets your filters.</li></ul>"
+        }
+      ]
+    },
     {
       "version": "32.3.1-dk.6",
       "date": "2026-12-29",
