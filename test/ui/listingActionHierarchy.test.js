@@ -57,7 +57,7 @@ describe('listing detail action hierarchy', () => {
   it('names every icon-only control for a screen reader', () => {
     // A tooltip is not a name: it needs a pointer, and it is not read out. Each of these controls
     // renders an icon and nothing else.
-    for (const control of ['__watch', '__more']) {
+    for (const control of ['__check', '__watch', '__more']) {
       const at = actionBar.indexOf(`listing-actionbar${control}`);
       expect(at, control).toBeGreaterThan(-1);
       expect(actionBar.slice(at - 300, at + 300), control).toContain('aria-label');
@@ -242,16 +242,16 @@ describe('listing detail action bar', () => {
     expect(phone).toMatch(/&__back \{[^}]*display: none !important;/);
   });
 
-  it('keeps the three icon controls one square size on a phone', () => {
+  it('keeps the icon controls one square size on a phone', () => {
     // As shrinkable flex items next to the growing primary button they were squeezed below their
     // width, the anchor into a narrow pill. The anchor is also no button: content-box by default,
     // its border made it 2px larger than the controls beside it.
-    expect(bar).toMatch(/&__watch,\s*&__more \{[^}]*flex: none;/);
+    expect(bar).toMatch(/&__check,\s*&__watch,\s*&__more \{[^}]*flex: none;/);
     expect(bar).toMatch(/&__open \{[^}]*box-sizing: border-box;/);
     expect(phone).toMatch(/&__open \{[^}]*flex: none;/);
     // Index.less sizes every icon-only button with `.semi-button.semi-button-with-icon-only`, two
     // classes, so a single-class width of 44px lost and the two buttons stayed 36px wide.
-    expect(phone).toMatch(/&__watch,\s*&__more \{\s*width: @control-lg !important;/);
+    expect(phone).toMatch(/&__check,\s*&__watch,\s*&__more \{\s*width: @control-lg !important;/);
   });
 
   it('lets the primary button give way on a narrow phone instead of running off the screen', () => {
