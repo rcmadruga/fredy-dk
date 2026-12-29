@@ -102,6 +102,18 @@ VERSION=29.2.1-dk.1 ~/rebuild-on-lxc.sh    # a specific release, e.g. to roll ba
 ~/rebuild-on-lxc.sh --build                # build master locally, for something not released yet
 ```
 
+To have `update`, the command of Proxmox community-scripts containers, do it unattended, install it
+once on the LXC:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rcmadruga/fredy-dk/master/tools/deploy/rebuild-on-lxc.sh |
+  bash -s -- --install-update
+```
+
+Then `update` upgrades the system packages and, if there is a newer release, backs up `/db` and
+`/conf` to `~/fredy-backups`, starts the release and promotes it once it answers on port 9998. If it
+does not answer, the backup is restored and the old container started again.
+
 It always pins a version. `:latest` is also pushed by `docker.yml` on every master commit, so it
 means "master right now", not "the last release". The package `ghcr.io/rcmadruga/fredy-dk` is
 public, so the LXC needs no `docker login`.
