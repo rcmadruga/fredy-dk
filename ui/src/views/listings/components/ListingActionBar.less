@@ -44,6 +44,7 @@
 
   // The two icon-only controls: round, borderless, muted until pointed at. They are the tertiary
   // tier - reachable, but never competing with the one thing the page wants you to do.
+  &__check,
   &__watch,
   &__more {
     flex: none;
@@ -138,6 +139,8 @@
     inset: auto 0 var(--tabbar-height) 0;
     height: auto;
     padding: @space-3 @space-4;
+    // Three icon controls, the link and the primary label have to fit one row of a 390px phone.
+    gap: @space-1;
     border-top: 1px solid @color-border;
     border-bottom: 0;
 
@@ -169,6 +172,7 @@
 
     // Important, because Index.less sizes every icon-only button through
     // `.semi-button.semi-button-with-icon-only`, which outranks this single class.
+    &__check,
     &__watch,
     &__more {
       width: @control-lg !important;
@@ -179,6 +183,7 @@
     &__primary {
       flex: 1 1 auto;
       min-width: 0;
+      padding: 0 @space-2 !important;
 
       .semi-button-content {
         min-width: 0;

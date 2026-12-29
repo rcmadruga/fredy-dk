@@ -388,6 +388,23 @@ export default function ListingDetail() {
     }
   };
 
+  const [checking, setChecking] = useState(false);
+  const handleCheck = async () => {
+    setChecking(true);
+    try {
+      const response = await xhrPost(`/api/listings/${listing.id}/check`, {});
+      const status = response?.json?.status;
+      await actions.listingsData.getListing(listingId);
+      if (status === 'active') Toast.success(t('listing.detail.checkActive'));
+      else if (status === 'gone') Toast.info(t('listing.detail.checkGone'));
+      else Toast.warning(t('listing.detail.checkUnknown'));
+    } catch (error) {
+      Toast.error(errorMessage(error, t('listing.detail.checkFailed')));
+    } finally {
+      setChecking(false);
+    }
+  };
+
   const handleStatusChange = async (next) => {
     try {
       await actions.listingsData.setListingStatus(listing.id, next);
@@ -564,6 +581,8 @@ export default function ListingDetail() {
         onApply={() => setApplicationVisible(true)}
         onDelete={requestDeletion}
         onReactivate={handleReactivate}
+        onCheck={handleCheck}
+        checking={checking}
       />
 
       {/* The ad is gone from the portal. Said once here rather than only implied by a menu entry
