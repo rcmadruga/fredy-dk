@@ -1,7 +1,17 @@
 {
   "schemaVersion": 1,
-  "releasedVersion": "32.3.1-dk.4",
+  "releasedVersion": "32.3.1-dk.5",
   "releases": [
+    {
+      "version": "32.3.1-dk.5",
+      "date": "2026-12-29",
+      "entries": [
+        {
+          "title": "Add the price-drop radar",
+          "text": "<ul><li><b>Price-drop radar:</b> turn it on in a job to hear only about price drops of favourites or well-scoring listings, above a smallest drop you choose.</li><li><b>Back on the market:</b> the radar also tells you when a home that was gone is advertised again.</li><li>Price drops on the Danish portals now show as a price change of the listing you already have, and removed adverts are marked offline.</li></ul>"
+        }
+      ]
+    },
     {
       "version": "32.3.1-dk.4",
       "date": "2026-12-29",
