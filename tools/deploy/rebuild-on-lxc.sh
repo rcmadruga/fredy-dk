@@ -36,7 +36,20 @@
 #     `docker run --env-file`, so a key is written down once instead of exported on every rebuild.
 #     Keep it private: chmod 600 ~/fredy.env
 #
-# It does NOT touch the old container beyond stopping it, and does NOT rename/remove
+# `update` on the LXC (the command Proxmox community-scripts containers use) can do all of this
+# unattended. Install it once, on the LXC:
+#
+#   curl -fsSL https://raw.githubusercontent.com/rcmadruga/fredy-dk/master/tools/deploy/rebuild-on-lxc.sh |
+#     bash -s -- --install-update
+#
+# It writes /usr/local/bin/update, which comes before the community script's /usr/bin/update on the
+# PATH (that one stays where it is, untouched). From then on `update` fetches this script from
+# master and runs it with --auto, which upgrades the system packages, and then, if there is a newer
+# release: backs up /db and /conf to ~/fredy-backups, starts the release, waits for it to answer and
+# promotes it to the old container's name. If it does not answer, the backup is restored and the old
+# container started again. `VERSION=<version> update` works too.
+#
+# Without --auto it does NOT touch the old container beyond stopping it, and does NOT rename/remove
 # anything at the end - that's a manual step after you've confirmed the new one works
 # in the browser (see the printed instructions at the end).
 #
@@ -53,12 +66,61 @@ LOCAL_IMAGE="fredy-dk:local"
 NEW_CONTAINER="fredy-new"
 ENV_FILE="${ENV_FILE:-$HOME/fredy.env}"
 
+BACKUP_ROOT="$HOME/fredy-backups"
+UPDATE_BIN="${UPDATE_BIN:-/usr/local/bin/update}"
+SCRIPT_URL="https://raw.githubusercontent.com/$REPO/master/tools/deploy/rebuild-on-lxc.sh"
+HEALTH_URL="http://localhost:9998/"
+HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-300}"
+
+install_update() {
+  cat >"$UPDATE_BIN" <<WRAPPER
+#!/usr/bin/env bash
+# Installed by fredy-dk's rebuild-on-lxc.sh --install-update.
+set -euo pipefail
+# Downloaded whole before it runs, so a dropped connection cannot execute half a script.
+script="\$(curl -fsSL $SCRIPT_URL)"
+exec bash -c "\$script" rebuild-on-lxc.sh --auto "\$@"
+WRAPPER
+  chmod 755 "$UPDATE_BIN"
+  echo "Installed $UPDATE_BIN. Run: update   (in a shell that already ran update, do 'hash -r' first)"
+}
+
+# Package upgrades, Docker's included: what the community script's `update` did. A failure here is
+# reported but does not keep Fredy from being updated.
+upgrade_system() {
+  echo "== 0. System packages =="
+  if command -v apt-get >/dev/null 2>&1; then
+    { apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::=--force-confold upgrade; } ||
+      echo "WARNING: the system upgrade failed, carrying on with Fredy."
+  elif command -v apk >/dev/null 2>&1; then
+    apk -U upgrade || echo "WARNING: the system upgrade failed, carrying on with Fredy."
+  fi
+  echo
+}
+
+running() {
+  [ "$(docker inspect "$1" --format '{{.State.Running}}' 2>/dev/null || true)" = true ]
+}
+
+# Runs a shell command with both volumes and the backup directory mounted, using an image that is
+# already there.
+with_volumes() {
+  docker run --rm --entrypoint sh -v "$CONF_VOLUME":/conf -v "$DB_VOLUME":/db -v "$BACKUP_DIR":/backup \
+    "$OLD_IMAGE" -c "$1"
+}
+
 BUILD_LOCALLY=false
+AUTO=false
 for arg in "$@"; do
   case "$arg" in
     --build) BUILD_LOCALLY=true ;;
+    --auto) AUTO=true ;;
+    --install-update)
+      install_update
+      exit 0
+      ;;
     -h | --help)
-      sed -n '2,40p' "$0"
+      sed -n '2,57p' "$0"
       exit 0
       ;;
     *)
@@ -67,6 +129,20 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+if [ "$AUTO" = true ]; then
+  upgrade_system
+  # A manual run whose promotion step was skipped leaves $NEW_CONTAINER serving. Promote it now,
+  # otherwise it would be removed below as a leftover.
+  if running "$NEW_CONTAINER"; then
+    stale="$(docker ps -a --format '{{.Names}}' | grep -i fredy | grep -vx "$NEW_CONTAINER" | head -n1 || true)"
+    if [ -z "$stale" ] || ! running "$stale"; then
+      [ -n "$stale" ] && docker rm "$stale" >/dev/null
+      docker rename "$NEW_CONTAINER" "${stale:-fredy}"
+      echo "Promoted the running $NEW_CONTAINER to ${stale:-fredy}."
+    fi
+  fi
+fi
 
 echo "== 1. Disk space =="
 df -h /
@@ -150,6 +226,11 @@ else
     fi
   fi
   IMAGE="$REGISTRY_IMAGE:$VERSION"
+  if [ "$AUTO" = true ] && [ "$(docker inspect "$OLD_CONTAINER" --format '{{.Config.Image}}')" = "$IMAGE" ]; then
+    running "$OLD_CONTAINER" || docker start "$OLD_CONTAINER"
+    echo "Fredy is already on $VERSION. Nothing to do."
+    exit 0
+  fi
   echo "== 3. Pulling $IMAGE =="
   if ! docker pull "$IMAGE"; then
     echo "Pull failed. If the package was made private, log in once:"
@@ -159,8 +240,53 @@ else
 fi
 
 echo
+if [ "$AUTO" = true ]; then
+  OLD_IMAGE="$(docker inspect "$OLD_CONTAINER" --format '{{.Image}}')"
+  OLD_REF="$(docker inspect "$OLD_CONTAINER" --format '{{.Config.Image}}')"
+  # The new container gets no environment from the old one, so keep a key that was only ever
+  # exported by hand.
+  if [ -z "${UDDANNELSESSTATISTIK_API_KEY:-}" ] && ! grep -qsE '^[[:space:]]*UDDANNELSESSTATISTIK_API_KEY=.+' "$ENV_FILE"; then
+    UDDANNELSESSTATISTIK_API_KEY="$(docker inspect "$OLD_CONTAINER" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^UDDANNELSESSTATISTIK_API_KEY=//p')"
+    export UDDANNELSESSTATISTIK_API_KEY
+  fi
+fi
+
 echo "== 4. Stopping old container (not removing) =="
 docker stop "$OLD_CONTAINER"
+
+if [ "$AUTO" = true ]; then
+  # From here until the new release answers, any exit puts the old one back.
+  HEALTHY=false
+  BACKED_UP=false
+  STARTED_NEW=false
+  restore_old() {
+    status=$?
+    trap - EXIT INT TERM
+    if [ "$HEALTHY" != true ]; then
+      echo
+      echo "Update failed. Putting $OLD_CONTAINER ($OLD_REF) back."
+      docker logs --tail 40 "$NEW_CONTAINER" 2>&1 || true
+      docker rm -f "$NEW_CONTAINER" >/dev/null 2>&1 || true
+      # The new release may have migrated the database, which the old one cannot be trusted with.
+      if [ "$STARTED_NEW" = true ] && [ "$BACKED_UP" = true ]; then
+        with_volumes 'find /db /conf -mindepth 1 -delete && tar -xf /backup/data.tar -C /' ||
+          echo "WARNING: restoring the backup failed. It is in $BACKUP_DIR/data.tar"
+      fi
+      docker start "$OLD_CONTAINER"
+      status=1
+    fi
+    exit "$status"
+  }
+  trap restore_old EXIT
+  trap 'exit 130' INT TERM
+
+  BACKUP_DIR="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$BACKUP_DIR"
+  chmod 700 "$BACKUP_ROOT"
+  echo "Backing up /db and /conf to $BACKUP_DIR/data.tar"
+  with_volumes 'tar -cf /backup/data.tar -C / db conf'
+  BACKED_UP=true
+fi
 
 echo
 echo "== 5. Starting new container: $NEW_CONTAINER ($IMAGE) =="
@@ -183,9 +309,36 @@ else
   echo "School layer key:  NOT set - the Denmark school layer will stay off (see the header of this script)"
 fi
 
+STARTED_NEW=true
 docker run -d --name "$NEW_CONTAINER" --restart unless-stopped -p 9998:9998 \
   -v "$CONF_VOLUME":/conf -v "$DB_VOLUME":/db \
   ${ENV_ARGS[@]+"${ENV_ARGS[@]}"} "$IMAGE"
+
+if [ "$AUTO" = true ]; then
+  echo "Waiting up to ${HEALTH_TIMEOUT}s for $HEALTH_URL ..."
+  deadline=$((SECONDS + HEALTH_TIMEOUT))
+  until curl -fsS -o /dev/null --max-time 5 "$HEALTH_URL" 2>/dev/null; do
+    # A restart count above zero means it crashed on the way up.
+    if [ "$SECONDS" -ge "$deadline" ] || [ "$(docker inspect "$NEW_CONTAINER" --format '{{.RestartCount}}')" != 0 ]; then
+      exit 1
+    fi
+    sleep 3
+  done
+  HEALTHY=true
+  docker rm "$OLD_CONTAINER" >/dev/null
+  docker rename "$NEW_CONTAINER" "$OLD_CONTAINER"
+
+  # Keep the three newest backups, and only this image and the previous one: the LXC's disk is small.
+  ls -1d "$BACKUP_ROOT"/*/ | head -n -3 | xargs -r rm -rf
+  docker images "$REGISTRY_IMAGE" --format '{{.Repository}}:{{.Tag}}' |
+    grep -vxF -e "$IMAGE" -e "$OLD_REF" -e "$REGISTRY_IMAGE:<none>" |
+    xargs -r docker rmi >/dev/null 2>&1 || true
+
+  echo
+  echo "Fredy is now on $IMAGE, running as $OLD_CONTAINER."
+  echo "To go back: VERSION=<older version> update   (data from before this update: $BACKUP_DIR/data.tar)"
+  exit 0
+fi
 
 echo
 echo "Tailing logs - Ctrl+C once it looks healthy (server listening, no fatal errors)."
