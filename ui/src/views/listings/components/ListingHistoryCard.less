@@ -1,0 +1,40 @@
+@import '../../../tokens.less';
+
+.listing-history {
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: @space-1 @space-3;
+    padding: @space-2 0;
+    font-size: @text-base;
+    color: @color-text;
+
+    & + & {
+      border-top: 1px solid @color-border;
+    }
+  }
+
+  &__price {
+    display: block;
+    font-size: @text-sm;
+    color: @color-muted;
+  }
+
+  &__date,
+  &__checked {
+    font-size: @text-sm;
+    color: @color-muted;
+  }
+
+  &__checked {
+    margin: @space-3 0 0;
+  }
+}
