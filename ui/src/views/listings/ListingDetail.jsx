@@ -35,6 +35,7 @@ import ListingActionBar from './components/ListingActionBar.jsx';
 import ListingTitleBlock from './components/ListingTitleBlock.jsx';
 import ListingKeyFacts from './components/ListingKeyFacts.jsx';
 import ListingOrigin from './components/ListingOrigin.jsx';
+import ListingHistoryCard from './components/ListingHistoryCard.jsx';
 import ListingLocationCard from './components/ListingLocationCard.jsx';
 import ListingWorkspace from './components/ListingWorkspace.jsx';
 import ListingDescriptionCard from './components/ListingDescriptionCard.jsx';
@@ -664,6 +665,10 @@ export default function ListingDetail() {
 
           <div className="listing-detail__sec--origin">
             <ListingOrigin listing={listing} />
+          </div>
+
+          <div className="listing-detail__sec--history">
+            <ListingHistoryCard listing={listing} />
           </div>
 
           <div className="listing-detail__sec--finance">
