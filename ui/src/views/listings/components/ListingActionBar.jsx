@@ -31,9 +31,20 @@ import './ListingActionBar.less';
  * @param {() => void} props.onApply - Opens the application letter dialog.
  * @param {() => void} props.onDelete
  * @param {() => void} props.onReactivate
+ * @param {() => void} props.onCheck - Asks the portal whether the listing is still online.
+ * @param {boolean} props.checking
  * @returns {React.ReactElement}
  */
-export default function ListingActionBar({ listing, onBack, onWatch, onApply, onDelete, onReactivate }) {
+export default function ListingActionBar({
+  listing,
+  onBack,
+  onWatch,
+  onApply,
+  onDelete,
+  onReactivate,
+  onCheck,
+  checking,
+}) {
   const t = useTranslation();
   const watched = listing?.isWatched === 1;
   const watchLabel = watched ? t('listing.detail.watched') : t('listing.detail.watch');
@@ -78,6 +89,17 @@ export default function ListingActionBar({ listing, onBack, onWatch, onApply, on
           aria-label={watchLabel}
           aria-pressed={watched}
           className={`listing-actionbar__watch${watched ? ' listing-actionbar__watch--active' : ''}`}
+        />
+      </Tooltip>
+
+      <Tooltip content={t('listing.detail.checkOnline')} position="bottom">
+        <Button
+          icon={<IconRefresh />}
+          onClick={onCheck}
+          loading={checking}
+          theme="borderless"
+          aria-label={t('listing.detail.checkOnline')}
+          className="listing-actionbar__check"
         />
       </Tooltip>
 
