@@ -30,7 +30,7 @@ describe('api/routes/dashboardRouter.js', () => {
       getProviderDistributionForJobIds: () => [],
       getListingsPerDayForJobIds: () => [],
       getListingKommunes: () => [],
-      getListingIdsInKommune: () => [],
+      getListingIdsInKommunes: () => [],
       getLatestListingsForJobIds: (jobIds, limit) => {
         state.latestCall = { jobIds, limit };
         return state.latest;

@@ -4,7 +4,8 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useUrlState, parseNumber, parseString, parseBoolean } from '../../hooks/useSearchParamState.js';
+import { useUrlState, parseNumber, parseString, parseBoolean, parseList } from '../../hooks/useSearchParamState.js';
+import { fetchKommuneOutlines } from '../../services/regionalData/regionalData.js';
 import {
   FILTER_URL_STATE,
   clearAllFilters,
@@ -149,6 +150,20 @@ export default function MapView() {
   const isDark = isDarkBasemap(style, theme);
 
   const setDistanceFilter = (value) => setUrlValue('distance', value);
+
+  const [kommuneOutlines, setKommuneOutlines] = useState(null);
+  const kommuneKey = parseList.stringify(urlState.kommune);
+  useEffect(() => {
+    setKommuneOutlines(null);
+    if (kommuneKey == null) return undefined;
+    let stale = false;
+    fetchKommuneOutlines(kommuneKey)
+      .then((data) => !stale && setKommuneOutlines(data))
+      .catch((error) => console.error('Error fetching the kommune outlines', error));
+    return () => {
+      stale = true;
+    };
+  }, [kommuneKey]);
 
   // The listing filters live in one drawer, the overview's own, and what they ask is sent to the
   // server as the same object the overview sends. The map used to filter in the browser and offer a
@@ -391,7 +406,14 @@ export default function MapView() {
     // animating from the zoomed-out initial state. This effect re-runs whenever
     // listings/filters change, and the fly/zoom animation was distracting on
     // every refresh.
-    if (homeAddresses.length > 0) {
+    // The picked kommunes are what is being looked at, so they are framed, ahead of the home
+    // address. A distance ring still wins: it was asked for explicitly.
+    const kommuneCorners = (kommuneOutlines?.outlines.features ?? []).flatMap((feature) =>
+      feature.geometry.coordinates.flat(feature.geometry.type === 'Polygon' ? 1 : 2),
+    );
+    if (kommuneCorners.length > 0 && !(distanceFilter > 0 && homeAddresses.length > 0)) {
+      map.current.fitBounds(getBoundsFromCoords(kommuneCorners), { padding: 30, maxZoom: 13, duration: 0 });
+    } else if (homeAddresses.length > 0) {
       if (distanceFilter > 0) {
         const corners = homeAddresses.flatMap((home) =>
           getBoundsFromCenter([home.coords.lng, home.coords.lat], distanceFilter),
@@ -430,7 +452,7 @@ export default function MapView() {
         });
       }
     }
-  }, [homeAddresses, distanceFilter, listings]);
+  }, [homeAddresses, distanceFilter, listings, kommuneOutlines]);
 
   useEffect(() => {
     if (!map.current) return;
@@ -706,6 +728,7 @@ export default function MapView() {
             groceryLayer={groceryLayer}
             jobsLayer={jobsLayer}
             jobsPoints={jobsPoints}
+            kommuneOutlines={kommuneOutlines}
             onControlsChange={handleControlsChange}
             controlsMode="always"
             // This is the map where an address search earns its place: the pins are spread over

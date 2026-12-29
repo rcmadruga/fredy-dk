@@ -50,3 +50,14 @@ describe('normalizeListingFilters, the move-in window', () => {
     expect(filters).toMatchObject({ moveInFrom: null, moveInTo: null, moveInDatedOnly: false });
   });
 });
+
+describe('normalizeListingFilters, the kommunes', () => {
+  it('takes one, several `|`-joined, or a repeated key', async () => {
+    expect(await filtersOf({ kommuneFilter: 'Aarhus' })).toMatchObject({ kommuneFilter: ['Aarhus'] });
+    expect(await filtersOf({ kommuneFilter: 'Aarhus|Odense' })).toMatchObject({ kommuneFilter: ['Aarhus', 'Odense'] });
+    expect(await filtersOf({ kommuneFilter: ['Aarhus', 'Odense'] })).toMatchObject({
+      kommuneFilter: ['Aarhus', 'Odense'],
+    });
+    expect(await filtersOf({ kommuneFilter: '' })).toMatchObject({ kommuneFilter: null });
+  });
+});

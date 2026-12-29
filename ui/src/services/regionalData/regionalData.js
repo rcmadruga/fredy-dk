@@ -100,3 +100,14 @@ export async function fetchJobsLayer() {
   const { json } = await xhrGet('/api/regional-data/dk/jobs');
   return json;
 }
+
+/**
+ * The boundaries of the named kommunes and the points to write their names at.
+ *
+ * @param {string} names `|`-joined, as the page URL writes them.
+ * @returns {Promise<{outlines: Object, labels: Object, attribution: string}>}
+ */
+export async function fetchKommuneOutlines(names) {
+  const { json } = await xhrGet(`/api/regional-data/dk/kommuner?names=${encodeURIComponent(names)}`);
+  return json;
+}

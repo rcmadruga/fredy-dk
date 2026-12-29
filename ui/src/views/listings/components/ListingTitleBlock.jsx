@@ -3,9 +3,12 @@
  * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
  */
 
-import { RadioGroup, Radio, Typography } from '@douyinfe/semi-ui-19';
+import { RadioGroup, Radio, Tag, Typography } from '@douyinfe/semi-ui-19';
 import { IconMapPin } from '@douyinfe/semi-icons';
 
+import { Link } from 'react-router';
+
+import { kommunePath } from '../../../components/navigation/navModel.js';
 import AddressEditor from './AddressEditor.jsx';
 import StatusControl from '../../../components/listings/StatusControl.jsx';
 import { statusOptions } from '../../../components/listings/statusOptions.js';
@@ -61,6 +64,13 @@ export default function ListingTitleBlock({ listing, wide, onSaveAddress, onPick
             </a>
           ) : (
             <Text type="secondary">{t('listing.detail.noAddress')}</Text>
+          )}
+          {listing?.kommune && (
+            <Link to={kommunePath(listing.kommune)} className="listing-title__kommune">
+              <Tag size="small">
+                {t('listings.filterKommune')}: {listing.kommune}
+              </Tag>
+            </Link>
           )}
           <AddressEditor isManual={listing?.address_is_manual === 1} onSave={onSaveAddress} onPickOnMap={onPickOnMap} />
         </div>
