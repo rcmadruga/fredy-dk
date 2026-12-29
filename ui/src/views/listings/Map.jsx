@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUrlState, parseNumber, parseString, parseBoolean, parseList } from '../../hooks/useSearchParamState.js';
-import { fetchKommuneOutlines } from '../../services/regionalData/regionalData.js';
+import { useKommuneOutlines } from '../../hooks/useKommuneOutlines.js';
 import {
   FILTER_URL_STATE,
   clearAllFilters,
@@ -28,6 +28,7 @@ import {
   getBoundsFromCenter,
   getBoundsFromCoords,
   groupListingsByPosition,
+  kommuneCornersOf,
 } from './mapUtils.js';
 import { Select, Switch, Toast, Typography } from '@douyinfe/semi-ui-19';
 
@@ -151,19 +152,7 @@ export default function MapView() {
 
   const setDistanceFilter = (value) => setUrlValue('distance', value);
 
-  const [kommuneOutlines, setKommuneOutlines] = useState(null);
-  const kommuneKey = parseList.stringify(urlState.kommune);
-  useEffect(() => {
-    setKommuneOutlines(null);
-    if (kommuneKey == null) return undefined;
-    let stale = false;
-    fetchKommuneOutlines(kommuneKey)
-      .then((data) => !stale && setKommuneOutlines(data))
-      .catch((error) => console.error('Error fetching the kommune outlines', error));
-    return () => {
-      stale = true;
-    };
-  }, [kommuneKey]);
+  const kommuneOutlines = useKommuneOutlines(parseList.stringify(urlState.kommune));
 
   // The listing filters live in one drawer, the overview's own, and what they ask is sent to the
   // server as the same object the overview sends. The map used to filter in the browser and offer a
@@ -408,9 +397,7 @@ export default function MapView() {
     // every refresh.
     // The picked kommunes are what is being looked at, so they are framed, ahead of the home
     // address. A distance ring still wins: it was asked for explicitly.
-    const kommuneCorners = (kommuneOutlines?.outlines.features ?? []).flatMap((feature) =>
-      feature.geometry.coordinates.flat(feature.geometry.type === 'Polygon' ? 1 : 2),
-    );
+    const kommuneCorners = kommuneCornersOf(kommuneOutlines);
     if (kommuneCorners.length > 0 && !(distanceFilter > 0 && homeAddresses.length > 0)) {
       map.current.fitBounds(getBoundsFromCoords(kommuneCorners), { padding: 30, maxZoom: 13, duration: 0 });
     } else if (homeAddresses.length > 0) {
