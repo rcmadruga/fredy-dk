@@ -20,6 +20,7 @@ import {
   IconOverview,
   IconSearches,
   IconSidebar,
+  IconRoulette,
   IconSliders,
 } from '../icons/StrokeIcons.jsx';
 import { useLocation, useNavigate } from 'react-router';
@@ -46,6 +47,7 @@ export const NAV_ICONS = {
   '/listings': IconListings,
   '/map': IconMap,
   '/jobs': IconSearches,
+  '/roulette': IconRoulette,
   '/finance': IconFinance,
   '/settings': IconSliders,
   '/admin': IconAdmin,

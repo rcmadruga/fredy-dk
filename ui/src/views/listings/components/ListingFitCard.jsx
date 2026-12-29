@@ -10,7 +10,7 @@ import { useTranslation } from '../../../services/i18n/i18n.jsx';
 import { bandOf } from '../../../services/score/scoreDisplay.js';
 import './ListingFitCard.less';
 
-const REASONS = ['price', 'location', 'size', 'condition'];
+export const REASONS = ['price', 'location', 'size', 'condition'];
 
 /**
  * The thumbs on a listing and, once enough listings have been rated, how well this one fits what
