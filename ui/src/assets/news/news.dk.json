@@ -1,7 +1,17 @@
 {
   "schemaVersion": 1,
-  "releasedVersion": "32.3.1-dk.5",
+  "releasedVersion": "32.3.1-dk.6",
   "releases": [
+    {
+      "version": "32.3.1-dk.6",
+      "date": "2026-12-29",
+      "entries": [
+        {
+          "title": "feat(listings): history timeline per listing",
+          "text": "<ul><li>Every listing now has a button to check right away whether it is still online, and Fredy re-checks them every 3 days instead of 7.</li><li>Each listing page now has a <b>History</b> timeline: found, price changes, offline, back on the market and when it was last checked.</li></ul>"
+        }
+      ]
+    },
     {
       "version": "32.3.1-dk.5",
       "date": "2026-12-29",
