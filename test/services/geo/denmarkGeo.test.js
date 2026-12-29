@@ -11,6 +11,7 @@ import {
   kommuneByCode,
   kommuneByName,
   kommuneOfPoint,
+  kommuneOutlines,
   kommuneOfPostcode,
   normalizePlaceName,
   postcodeInfo,
@@ -193,5 +194,21 @@ describe('resolvePlace', () => {
     expect(resolvePlace('Nuuk')).toBeNull();
     expect(resolvePlace('3900 Nuuk')).toBeNull();
     expect(resolvePlace('Berlin')).toBeNull();
+  });
+});
+
+describe('kommuneOutlines', () => {
+  it('outlines each named kommune and puts its name inside it', () => {
+    const { outlines, labels } = kommuneOutlines(['Aarhus', 'Odense', 'Nowhere']);
+
+    expect(outlines.features.map((f) => f.properties.name).sort()).toEqual(['Aarhus', 'Odense']);
+    for (const label of labels.features) {
+      const [lng, lat] = label.geometry.coordinates;
+      expect(kommuneOfPoint(lat, lng)?.name).toBe(label.properties.name);
+    }
+  });
+
+  it('is empty when nothing is named', () => {
+    expect(kommuneOutlines([]).outlines.features).toEqual([]);
   });
 });

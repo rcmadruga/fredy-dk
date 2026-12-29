@@ -91,8 +91,8 @@ export const FILTER_URL_STATE = {
   rmin: { defaultValue: null, codec: parseBound },
   rmax: { defaultValue: null, codec: parseBound },
   place: { defaultValue: null, codec: parseList },
-  // One kommune, as `kommuneOfAddress` names it on the server.
-  kommune: { defaultValue: null, codec: parseString },
+  // Any number of kommunes, as `kommuneOfAddress` names them on the server.
+  kommune: { defaultValue: null, codec: parseList },
   // The currency the price bounds are in. Written together with them, so a bookmarked price filter
   // keeps meaning the same amount when the page later holds listings in more than one currency.
   cur: { defaultValue: null, codec: parseString },
@@ -524,7 +524,7 @@ export function describeActiveFilters(values, { t, jobs = [], providers = [], lo
     size: () => `${rangeText(values, 'size', (value) => formatDecimal(value, locale))} m²`,
     rooms: () =>
       t('listings.filterRoomsValue', { rooms: rangeText(values, 'rooms', (value) => formatDecimal(value, locale)) }),
-    kommune: () => values.kommune,
+    kommune: () => values.kommune.join(', '),
     place: () => values.place.join(', '),
     status: () =>
       ({

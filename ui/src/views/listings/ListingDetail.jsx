@@ -12,7 +12,8 @@ import maplibregl from '../../components/map/maplibre.js';
 import { MARKER_COLORS } from '../../components/map/markerColors.js';
 import { useProviderCountries } from '../../hooks/useProviderCountries.js';
 import { PHONE_BREAKPOINT, useScreenWidth } from '../../hooks/screenWidth.js';
-import { getBoundsFromCoords } from './mapUtils.js';
+import { getBoundsFromCoords, kommuneCornersOf } from './mapUtils.js';
+import { useKommuneOutlines } from '../../hooks/useKommuneOutlines.js';
 import { escapeHtml } from './listingPopupContent.jsx';
 import { applyRouteLayers, buildRouteData, placeTargets } from './detailMapLayers.js';
 import { getAddresses } from '../../utils.js';
@@ -172,6 +173,8 @@ export default function ListingDetail() {
     [listing?.id, listing?.latitude, listing?.longitude, listing?.address],
   );
 
+  const kommuneOutlines = useKommuneOutlines(listing?.kommune);
+
   useEffect(() => {
     document.querySelector('.app__content')?.scrollTo({ top: 0 });
   }, [listingId]);
@@ -305,12 +308,15 @@ export default function ListingDetail() {
       );
     });
 
-    if (homeAddresses.length > 0) {
+    // The kommune is framed along with the pins: at street level its outline would be off screen.
+    const kommuneCorners = kommuneCornersOf(kommuneOutlines);
+    if (homeAddresses.length > 0 || kommuneCorners.length > 0) {
       const bounds = getBoundsFromCoords([
         [listing.longitude, listing.latitude],
         ...homeAddresses.map((home) => [home.coords.lng, home.coords.lat]),
+        ...kommuneCorners,
       ]);
-      mapInstance.fitBounds(bounds, { padding: 50, maxZoom: 15 });
+      mapInstance.fitBounds(bounds, { padding: 30, maxZoom: 15 });
     } else {
       // The map is built once and kept, so moving to another listing has to move the camera - the
       // constructor's center belongs to whichever listing was open first.
@@ -329,7 +335,7 @@ export default function ListingDetail() {
       markers.forEach((marker) => marker.remove());
       mapInstance.off('styledata', drawRoute);
     };
-  }, [mapReady, mapListing, homeAddresses, routeTimes, routeMode, hasGeo, t]);
+  }, [mapReady, mapListing, homeAddresses, routeTimes, routeMode, hasGeo, kommuneOutlines, t]);
 
   const confirmDeletion = async (hardDelete, remember) => {
     try {
@@ -631,6 +637,7 @@ export default function ListingDetail() {
           <div className="listing-detail__sec--location">
             <ListingLocationCard
               listing={listing}
+              kommuneOutlines={kommuneOutlines}
               hasGeo={hasGeo}
               geoUnresolved={geoUnresolved}
               countries={countries}

@@ -124,6 +124,7 @@ export default function Navigation({ isAdmin }) {
   const nextRun = useRunStatus();
   const kommunes = useSelector((state) => state.dashboard.data?.kommunes);
   const shownKommune = location.pathname === '/listings' ? new URLSearchParams(location.search).get('kommune') : null;
+  const shownKommunes = shownKommune?.split('|') ?? [];
 
   const tree = navTreeFor(isAdmin);
   const activeKey = resolveActiveKey(tree, location.pathname);
@@ -194,8 +195,8 @@ export default function Navigation({ isAdmin }) {
                 <button
                   type="button"
                   key={name}
-                  className={`navigate__subitem${name === shownKommune ? ' navigate__subitem--active' : ''}`}
-                  aria-current={name === shownKommune ? 'page' : undefined}
+                  className={`navigate__subitem${shownKommunes.includes(name) ? ' navigate__subitem--active' : ''}`}
+                  aria-current={shownKommunes.includes(name) ? 'page' : undefined}
                   onClick={() => go(kommunePath(name))}
                 >
                   <span className="navigate__itemLabel">{name}</span>

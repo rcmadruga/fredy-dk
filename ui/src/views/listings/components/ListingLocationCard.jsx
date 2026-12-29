@@ -44,6 +44,7 @@ export function hasRouteFor(travelTimes, mode) {
  *
  * @param {Object} props
  * @param {Object} props.listing
+ * @param {{outlines: Object, labels: Object}|null} props.kommuneOutlines
  * @param {boolean} props.hasGeo
  * @param {boolean} props.geoUnresolved - True only for an address the geocoder rejected outright.
  * @param {string[]} props.countries - Which countries the map may roam.
@@ -69,6 +70,7 @@ export function hasRouteFor(travelTimes, mode) {
  */
 export default function ListingLocationCard({
   listing,
+  kommuneOutlines,
   hasGeo,
   geoUnresolved,
   countries,
@@ -170,6 +172,7 @@ export default function ListingLocationCard({
             initialCenter={mapCenter}
             initialZoom={hasGeo ? 14 : 10}
             defaultShowTransit
+            kommuneOutlines={kommuneOutlines}
             cooperativeGestures
             expanded={mapExpanded}
             onExpandedChange={onExpandedChange}

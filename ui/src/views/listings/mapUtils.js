@@ -197,3 +197,14 @@ export const countActiveMapFilters = ({ filterCount = 0, priceMin, priceMax }) =
     (bounded(priceMin) || bounded(priceMax) ? 1 : 0)
   );
 };
+
+/**
+ * Every corner of the kommune outlines, for framing them.
+ *
+ * @param {{outlines: {features: Array<Object>}}|null} data As `fetchKommuneOutlines` answers.
+ * @returns {Array<[number, number]>}
+ */
+export const kommuneCornersOf = (data) =>
+  (data?.outlines.features ?? []).flatMap((feature) =>
+    feature.geometry.coordinates.flat(feature.geometry.type === 'Polygon' ? 1 : 2),
+  );

@@ -422,3 +422,58 @@ export function removeJobsPointLayer(map) {
   if (map.getLayer(JOBS_POINT_LAYER_ID) != null) map.removeLayer(JOBS_POINT_LAYER_ID);
   if (map.getSource(JOBS_POINT_SOURCE_ID) != null) map.removeSource(JOBS_POINT_SOURCE_ID);
 }
+
+export const KOMMUNE_OUTLINE_SOURCE_ID = 'dk-kommune-selected';
+export const KOMMUNE_LABEL_SOURCE_ID = 'dk-kommune-selected-labels';
+export const KOMMUNE_OUTLINE_LAYER_ID = 'dk-kommune-selected-line';
+export const KOMMUNE_LABEL_LAYER_ID = 'dk-kommune-selected-name';
+
+/**
+ * Draws the boundary and the name of the kommunes the listings are filtered to.
+ *
+ * @param {import('maplibre-gl').Map} map
+ * @param {{outlines: Object, labels: Object}|null} data - `null` (or no features) removes it.
+ * @param {{dark?: boolean}} [options]
+ */
+export function applyKommuneOutlines(map, data, { dark = false } = {}) {
+  if (map == null) return;
+
+  if (data == null || data.outlines.features.length === 0) {
+    for (const id of [KOMMUNE_LABEL_LAYER_ID, KOMMUNE_OUTLINE_LAYER_ID]) {
+      if (map.getLayer(id)) map.removeLayer(id);
+    }
+    for (const id of [KOMMUNE_LABEL_SOURCE_ID, KOMMUNE_OUTLINE_SOURCE_ID]) {
+      if (map.getSource(id)) map.removeSource(id);
+    }
+    return;
+  }
+
+  if (map.getSource(KOMMUNE_OUTLINE_SOURCE_ID) != null) {
+    map.getSource(KOMMUNE_OUTLINE_SOURCE_ID).setData(data.outlines);
+    map.getSource(KOMMUNE_LABEL_SOURCE_ID).setData(data.labels);
+    return;
+  }
+
+  // Map layer literals, like the marker colours: the canvas cannot read the theme's custom properties.
+  const color = dark ? '#ffa94d' : '#c2410c';
+  map.addSource(KOMMUNE_OUTLINE_SOURCE_ID, { type: 'geojson', data: data.outlines });
+  map.addSource(KOMMUNE_LABEL_SOURCE_ID, { type: 'geojson', data: data.labels });
+  map.addLayer({
+    id: KOMMUNE_OUTLINE_LAYER_ID,
+    type: 'line',
+    source: KOMMUNE_OUTLINE_SOURCE_ID,
+    paint: { 'line-color': color, 'line-width': 2.5 },
+  });
+  map.addLayer({
+    id: KOMMUNE_LABEL_LAYER_ID,
+    type: 'symbol',
+    source: KOMMUNE_LABEL_SOURCE_ID,
+    layout: {
+      'text-field': ['get', 'name'],
+      'text-font': ['Noto Sans Regular'],
+      'text-size': 15,
+      'text-allow-overlap': true,
+    },
+    paint: { 'text-color': color, 'text-halo-color': dark ? '#111111' : '#ffffff', 'text-halo-width': 2 },
+  });
+}

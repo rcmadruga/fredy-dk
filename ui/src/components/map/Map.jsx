@@ -30,6 +30,7 @@ import {
   applyGroceryLayer,
   applyJobsAreaLayer,
   applyJobsPointLayer,
+  applyKommuneOutlines,
   TAX_FILL_LAYER_ID,
   SCHOOL_LAYER_ID,
   GROCERY_LAYER_ID,
@@ -195,6 +196,8 @@ const GERMANY_CENTER = [10.4515, 51.1657];
  *   server has no `UDDANNELSESSTATISTIK_API_KEY` configured.
  * @param {boolean} [props.groceryLayer] - Controlled Denmark supermarket overlay. Same Denmark scoping
  *   as `taxLayer`; nothing is fetched until it is first switched on.
+ * @param {{outlines: Object, labels: Object}|null} [props.kommuneOutlines] - Boundaries and names to
+ *   draw, as `/api/regional-data/dk/kommuner` answers them.
  * @param {boolean} [props.jobsLayer] - Controlled Denmark jobs-by-kommune shading (ernæringsassistent
  *   adverts per kommune). Same Denmark scoping as `taxLayer`; fetched the first time this or
  *   `jobsPoints` is switched on.
@@ -249,6 +252,7 @@ export default function Map({
   groceryLayer,
   jobsLayer,
   jobsPoints,
+  kommuneOutlines = null,
   defaultStyle = 'STANDARD',
   defaultShow3dBuildings = false,
   defaultShowTransit = false,
@@ -740,6 +744,26 @@ export default function Map({
     // not be a dependency, or its own arrival would start the next fetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDenmarkScoped, jobsWanted]);
+
+  // The boundary and name of the kommunes being filtered to
+  useEffect(() => {
+    if (!mapRef.current) return;
+
+    const onStyleData = () => {
+      if (!mapRef.current) return;
+      applyKommuneOutlines(mapRef.current, kommuneOutlines, { dark: isDarkBasemap(styleValue, theme) });
+    };
+
+    if (mapRef.current.isStyleLoaded()) {
+      onStyleData();
+    }
+
+    mapRef.current.on('styledata', onStyleData);
+
+    return () => {
+      mapRef.current?.off('styledata', onStyleData);
+    };
+  }, [kommuneOutlines, styleValue, theme]);
 
   // Handle Denmark jobs by kommune
   useEffect(() => {

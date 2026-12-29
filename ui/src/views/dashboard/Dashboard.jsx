@@ -20,6 +20,7 @@ import TrendBars from './components/TrendBars.jsx';
 import LatestListings from './components/LatestListings.jsx';
 import JobsPanel from './components/JobsPanel.jsx';
 import KommuneSelect from '../../components/listings/KommuneSelect.jsx';
+import { parseList } from '../../hooks/useSearchParamState.js';
 import Headline from '../../components/headline/Headline.jsx';
 import DatabaseChoiceCard from '../../components/databaseChoice/DatabaseChoiceCard.jsx';
 
@@ -219,9 +220,11 @@ export default function Dashboard() {
 
       <div className="dashboard__kommune">
         <KommuneSelect
-          value={kommune}
+          value={parseList.parse(kommune ?? '')}
           kommunes={dashboard?.kommunes}
-          onChange={({ kommune: picked }) => setSearchParams(picked ? { kommune: picked } : {}, { replace: true })}
+          onChange={({ kommune: picked }) =>
+            setSearchParams(picked ? { kommune: parseList.stringify(picked) } : {}, { replace: true })
+          }
         />
       </div>
 
