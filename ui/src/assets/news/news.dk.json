@@ -1,7 +1,17 @@
 {
   "schemaVersion": 1,
-  "releasedVersion": "32.3.1-dk.3",
+  "releasedVersion": "32.3.1-dk.4",
   "releases": [
+    {
+      "version": "32.3.1-dk.4",
+      "date": "2026-12-29",
+      "entries": [
+        {
+          "title": "fix(finance): Denmark in the country list, and Danish bank tests for buying",
+          "text": "<ul><li><b>Roulette</b>: go through new listings one by one and teach &quot;Fits you&quot; with 👍 or 👎.</li><li><b>Denmark</b> is now in the country list on the Financing page, and the whole page follows it in kroner.</li><li>A Danish home for sale is now judged like a bank does it: <b>gældsfaktor</b>, <b>rådighedsbeløb</b> and cash. Enter your yearly income before tax under Financing, Buying to see verdicts again.</li></ul>"
+        }
+      ]
+    },
     {
       "version": "32.3.1-dk.3",
       "date": "2026-12-28",
