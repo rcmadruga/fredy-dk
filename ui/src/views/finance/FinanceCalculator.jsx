@@ -295,6 +295,8 @@ export default function FinanceCalculator() {
   // Denmark: the household, both tabs and the listings below are in kroner.
   const danishMode = isDanishMarket(draft);
   const currency = danishMode ? 'DKK' : DEFAULT_CURRENCY;
+  // On the Danish buying tab the housing budget is what the bank's rådighedsbeløb leaves.
+  const bankRules = danishMode && activeTab === 'buy' && result?.bank != null;
   /** Whether the optional half of the household is folded open. */
   const [householdOpen, setHouseholdOpen] = React.useState(false);
 
@@ -358,7 +360,11 @@ export default function FinanceCalculator() {
           <HouseholdHeadline
             profile={draft}
             budget={draftSummary?.budget ?? null}
-            housingBudget={result?.recommendation?.recommendedRate ?? null}
+            housingBudget={
+              bankRules ? result.bank.maxMonthlyHousing : (result?.recommendation?.recommendedRate ?? null)
+            }
+            danish={danishMode}
+            bankRules={bankRules}
             onChange={patchProfile}
             onPersonChange={(patch) => patchProfile({ personA: { ...draft.personA, ...patch } })}
             currency={currency}

@@ -33,6 +33,8 @@ import './HouseholdHeadline.less';
  *   independent of any loan. Not derived here: this browser does no finance math.
  * @param {(patch: Object) => void} props.onChange
  * @param {(patch: Object) => void} props.onPersonChange Patches personA.
+ * @param {boolean} [props.danish] Denmark: living costs are asked as fixed costs.
+ * @param {boolean} [props.bankRules] The housing budget comes from the Danish bank tests.
  * @param {string} [props.currency='EUR'] What the amounts are in: kroner while the buying tab is on Denmark.
  * @returns {React.ReactElement}
  */
@@ -43,6 +45,8 @@ export default function HouseholdHeadline({
   onChange,
   onPersonChange,
   currency = DEFAULT_CURRENCY,
+  danish = false,
+  bankRules = false,
 }) {
   const t = useTranslation();
   const locale = useLocale();
@@ -63,7 +67,7 @@ export default function HouseholdHeadline({
       name={t('finance.form.householdTitle')}
       // The 35 % rule, moved off the top of the page and behind the mark of the card that applies
       // it. Above the first field it was the answer to a question nobody had asked yet.
-      helpText={t('finance.rule.body')}
+      helpText={t(bankRules ? 'finance.rule.bodyDk' : 'finance.rule.body')}
       helpMode="popover"
       action={<span className="financeStep">{t('finance.form.step', { n: '1' })}</span>}
     >
@@ -80,12 +84,12 @@ export default function HouseholdHeadline({
           onChange={(primaryIncome) => onPersonChange({ primaryIncome })}
         />
         <NumberField
-          label={t('finance.form.livingCosts')}
+          label={t(danish ? 'finance.dk.fixedCosts' : 'finance.form.livingCosts')}
           value={profile?.livingCosts}
           step={50}
           suffix={unit}
           allowEmpty
-          help={t('finance.form.livingCostsHelp')}
+          help={t(danish ? 'finance.dk.fixedCostsHelp' : 'finance.form.livingCostsHelp')}
           onChange={(livingCosts) => onChange({ livingCosts })}
         />
       </div>
@@ -110,7 +114,7 @@ export default function HouseholdHeadline({
                 read without counting from the left. */}
             <div className="householdHeadline__legend">
               {[
-                ['rule', 'finance.form.legendRule'],
+                ['rule', bankRules ? 'finance.dk.legendHousing' : 'finance.form.legendRule'],
                 ['living', 'finance.form.legendLiving'],
                 ['buffer', 'finance.form.legendBuffer'],
               ].map(([part, key]) => (

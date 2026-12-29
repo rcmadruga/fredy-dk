@@ -20,7 +20,13 @@ import { normalizeProfile } from '../../../../lib/services/finance/profile.js';
 const household = (financing = {}) => ({
   personA: { label: 'A', enabled: true, age: 35, primaryIncome: 40000, secondaryIncome: 0 },
   livingCosts: 12000,
-  financing: { purchasePrice: 2000000, equity: 300000, market: 'dk', ...financing },
+  financing: {
+    purchasePrice: 2000000,
+    equity: 300000,
+    market: 'dk',
+    ...financing,
+    dk: { grossIncomeYearly: 780000, ...financing.dk },
+  },
 });
 
 describe('computeDanishResult', () => {
@@ -65,7 +71,7 @@ describe('computeDanishResult', () => {
     expect(danishParamsFor(normalizeProfile(household())).persons).toBe(1);
   });
 
-  it('judges the monthly cost against the 35 % rule', () => {
+  it('judges a home by the three tests a bank runs', () => {
     // 2,000,000 kr on the defaults: loans 10,738 gross, 8,379 net of rentefradrag. Plus a 3,000 kr
     // ejerudgift = 11,379 of the 14,000 kr ceiling: 28 % of 40,000 net income -> affordable.
     const result = computeDanishResult(household(), { saleTerms: { ownerCostMonthly: 3000 } });
@@ -86,7 +92,7 @@ describe('computeDanishResult', () => {
     const max = result.recommendation.maxAffordablePrice;
     expect(max).toBeGreaterThan(2000000);
     const atMax = computeDanishResult(household({ purchasePrice: max }), { saleTerms: { ownerCostMonthly: 3000 } });
-    expect(atMax.dk.totalMonthly.net).toBeLessThanOrEqual(result.budget.headroom);
+    expect(atMax.verdict).toBe('affordable');
   });
 
   it('gives each person a debt-free age from the longer loan', () => {
@@ -127,5 +133,36 @@ describe('validateDanishParams', () => {
   it('refuses a rate or amount that makes no sense', () => {
     expect(validateDanishParams({ realkredit: { rate: 400 } })).toMatch(/between 0 and 100/);
     expect(validateDanishParams({ lenderFees: -5 })).toMatch(/negative/);
+  });
+});
+
+describe('the bank tests', () => {
+  const cost = { saleTerms: { ownerCostMonthly: 3000 } };
+
+  it('stretches, then fails, as the debt grows against the yearly income', () => {
+    const at = (grossIncomeYearly) => computeDanishResult(household({ dk: { grossIncomeYearly } }), cost);
+    // 2,000,000 kr at 5 % down is 1.9 million of debt.
+    expect(at(600000).bank.debtFactor.result).toBe('affordable');
+    expect(at(500000).verdict).toBe('stretch');
+    expect(at(400000).verdict).toBe('unaffordable');
+  });
+
+  it('asks more left over of a household with children', () => {
+    const result = computeDanishResult(household({ dk: { children: 2 } }), cost);
+    expect(result.bank.disposable.min).toBe(7010 + 2 * 2460);
+    const own = computeDanishResult(household({ dk: { minDisposable: 20000 } }), cost);
+    expect(own.verdict).toBe('unaffordable');
+  });
+
+  it('fails a home whose udbetaling and fees are more than the cash', () => {
+    const result = computeDanishResult(household({ equity: 50000 }), cost);
+    expect(result.bank.cash.result).toBe('unaffordable');
+    expect(result.verdict).toBe('unaffordable');
+  });
+
+  it('gives no verdict without the yearly income or an answer on cash', () => {
+    expect(computeDanishResult(household({ dk: { grossIncomeYearly: null } }), cost).verdict).toBeNull();
+    expect(computeDanishResult(household({ equity: null }), cost).verdict).toBeNull();
+    expect(isDanishProfileComplete(household({ equity: null }))).toBe(false);
   });
 });

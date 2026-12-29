@@ -168,7 +168,7 @@ describe('the page opens with one line, not four blocks', () => {
   it('drops the rule from the top and hands it to the card that applies it', () => {
     expect(page).not.toMatch(/finance\.rule\.label/);
     expect(pageLess).not.toMatch(/&__rule\b/);
-    expect(headline).toMatch(/helpText=\{t\('finance\.rule\.body'\)\}/);
+    expect(headline).toMatch(/helpText=\{t\(bankRules \? 'finance\.rule\.bodyDk' : 'finance\.rule\.body'\)\}/);
   });
 
   it('moves the caveat to the foot of the page', () => {

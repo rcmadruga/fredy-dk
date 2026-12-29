@@ -12,7 +12,6 @@ import {
   fundingStack,
   grundskyld,
   interestDeduction,
-  maxDanishPrice,
   nominalDebt,
   normalizeDanishParams,
   roundUpTo,
@@ -338,21 +337,6 @@ describe('calculateDanishFinancing', () => {
     expect(empty.payment.gross).toBe(0);
     expect(empty.cashNeeded).toBe(0);
     expect(empty.payoffMonths).toBeNull();
-  });
-});
-
-describe('maxDanishPrice', () => {
-  it('finds the price that just fits the budget', () => {
-    const params = { ownerCostMonthly: 3000 };
-    const price = maxDanishPrice(15000, params);
-    const at = (p) => calculateDanishFinancing({ ...params, purchasePrice: p }).totalMonthly.net;
-    expect(at(price)).toBeLessThanOrEqual(15000);
-    expect(at(price + 1000)).toBeGreaterThan(15000);
-  });
-
-  it('is zero when the running costs alone are over budget', () => {
-    expect(maxDanishPrice(2000, { ownerCostMonthly: 3000 })).toBe(0);
-    expect(maxDanishPrice(0)).toBe(0);
   });
 });
 
