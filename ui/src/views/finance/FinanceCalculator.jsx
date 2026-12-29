@@ -4,18 +4,7 @@
  */
 
 import React from 'react';
-import {
-  Button,
-  Col,
-  Collapse,
-  Popconfirm,
-  Radio,
-  RadioGroup,
-  Row,
-  Tabs,
-  Toast,
-  Typography,
-} from '@douyinfe/semi-ui-19';
+import { Button, Col, Collapse, Popconfirm, Row, Tabs, Toast, Typography } from '@douyinfe/semi-ui-19';
 import { IconDelete } from '@douyinfe/semi-icons';
 import { useSearchParams } from 'react-router';
 
@@ -24,7 +13,7 @@ import { SegmentPart } from '../../components/segment/SegmentPart.jsx';
 import SettingsSaveBar from '../../components/settingsShell/SettingsSaveBar.jsx';
 import ProfileForm from './components/ProfileForm.jsx';
 import HouseholdHeadline from './components/HouseholdHeadline.jsx';
-import RulesPicker, { countryName } from './components/RulesPicker.jsx';
+import RulesPicker from './components/RulesPicker.jsx';
 import PropertyForm from './components/PropertyForm.jsx';
 import DanishBuying from './components/DanishBuying.jsx';
 import RentPanel from './components/RentPanel.jsx';
@@ -41,10 +30,10 @@ import { useActions, useFredyState, useSelector } from '../../services/state/sto
 import { errorMessage } from '../../services/xhr.js';
 import { useFinanceProfile } from '../../hooks/useFinanceProfile.js';
 import { summariseHousehold } from '../../services/finance/householdSummary.js';
-import { marketFromSearch } from '../../services/finance/calculatorPrefill.js';
+import { isDanishMarket, marketFromSearch } from '../../services/finance/calculatorPrefill.js';
 import { discardSection, financeDirtyState, isSectionDirty } from '../../services/finance/financeDirty.js';
 import { useUnsavedWarning } from '../../hooks/useUnsavedWarning.js';
-import { useLocale, useTranslation } from '../../services/i18n/i18n.jsx';
+import { useTranslation } from '../../services/i18n/i18n.jsx';
 import { DEFAULT_CURRENCY } from '../../services/price/priceService.js';
 
 import './FinanceCalculator.less';
@@ -120,7 +109,6 @@ SectionDelete.displayName = 'SectionDelete';
  */
 export default function FinanceCalculator() {
   const t = useTranslation();
-  const locale = useLocale();
   const actions = useActions();
   const [searchParams] = useSearchParams();
   const { profile: storedProfile, stored, anyComplete } = useFinanceProfile();
@@ -243,6 +231,11 @@ export default function FinanceCalculator() {
     setDraft((current) => ({ ...current, renting: { ...current.renting, ...patch } }));
   };
 
+  const pickCountry = (code) => {
+    patchProfile({ rulesCountry: code });
+    patchFinancing({ market: code === 'dk' ? 'dk' : 'de' });
+  };
+
   // Each tab saves on its own. The household is written along with whichever tab is saved,
   // and the other tab is preserved from what is already stored (handled in the store action).
   const saveSection = async (section) => {
@@ -292,9 +285,6 @@ export default function FinanceCalculator() {
   const primary = result?.financing?.primary;
   // The German result only: a stale Danish answer has no `financing` and must not reach the German panels.
   const deResult = result?.model === 'dk' ? null : result;
-  // Which purchase model the buying tab shows. Anything but an explicit Denmark is the German one.
-  const market = draft.financing?.market === 'dk' ? 'dk' : 'de';
-
   // Renting is the default, because it is the common case. The only thing that overrides it is
   // arriving from a purchase listing, where the user is plainly here on a buying errand.
   // Computed once: switching tabs afterwards is the user's business, not the component's.
@@ -302,10 +292,9 @@ export default function FinanceCalculator() {
   // Tracked because the shared household block sits outside the tabs: when one of its fields is
   // left, the autosave has to know which half it belongs to.
   const [activeTab, setActiveTab] = React.useState(defaultTab);
-  // Denmark mode: the buying tab is on the Danish model. The shared household block and the footer follow
-  // it, so incomes read in kroner and the disclaimer talks about Danish costs, not German ones.
-  const danishMode = activeTab === 'buy' && market === 'dk';
-  const householdCurrency = danishMode ? 'DKK' : DEFAULT_CURRENCY;
+  // Denmark: the household, both tabs and the listings below are in kroner.
+  const danishMode = isDanishMarket(draft);
+  const currency = danishMode ? 'DKK' : DEFAULT_CURRENCY;
   /** Whether the optional half of the household is folded open. */
   const [householdOpen, setHouseholdOpen] = React.useState(false);
 
@@ -359,21 +348,20 @@ export default function FinanceCalculator() {
         <div>
           {/* Above both tabs, because it decides the renting surcharge as much as the purchase
               costs. Listings are judged with their own country's rules whatever is picked here. */}
-          {/* Not in Denmark mode, where the Danish purchase model answers and these rules do not apply. */}
-          {!danishMode && (
-            <RulesPicker
-              value={draft.rulesCountry ?? country}
-              countries={ruleCountries}
-              onChange={(rulesCountry) => patchProfile({ rulesCountry })}
-            />
-          )}
+          {/* Denmark sits in the same list: picking it switches the whole page to kroner and the
+              buying tab to the Danish model. */}
+          <RulesPicker
+            value={danishMode ? 'dk' : (draft.rulesCountry ?? country)}
+            countries={[...ruleCountries.filter((code) => code !== 'dk'), 'dk']}
+            onChange={pickCountry}
+          />
           <HouseholdHeadline
             profile={draft}
             budget={draftSummary?.budget ?? null}
             housingBudget={result?.recommendation?.recommendedRate ?? null}
             onChange={patchProfile}
             onPersonChange={(patch) => patchProfile({ personA: { ...draft.personA, ...patch } })}
-            currency={householdCurrency}
+            currency={currency}
           />
 
           <Collapse
@@ -394,7 +382,7 @@ export default function FinanceCalculator() {
                 </span>
               }
             >
-              <ProfileForm profile={draft} onChange={patchProfile} currency={householdCurrency} />
+              <ProfileForm profile={draft} onChange={patchProfile} currency={currency} />
             </Collapse.Panel>
           </Collapse>
         </div>
@@ -418,6 +406,7 @@ export default function FinanceCalculator() {
               thresholds={draftSummary?.thresholds?.rent ?? null}
               surchargeField={rentSurchargeField}
               onChange={patchRenting}
+              currency={currency}
             />
 
             <SectionDelete
@@ -435,23 +424,7 @@ export default function FinanceCalculator() {
             {t('finance.area.buyLead')}
           </Text>
 
-          {/* One tab, two markets. The switch is stored with the draft (`financing.market`), so the
-              page reopens on the model last used; a home priced in kroner always gets the Danish model
-              on its own detail page whatever this says. */}
-          <RadioGroup
-            className="finance__market"
-            type="button"
-            buttonSize="small"
-            aria-label={t('finance.market.label')}
-            value={market}
-            onChange={(event) => patchFinancing({ market: event.target.value })}
-          >
-            {/* Everything but Denmark follows the rules picked at the top of the page. */}
-            <Radio value="de">{countryName(country, locale)}</Radio>
-            <Radio value="dk">{t('finance.market.dk')}</Radio>
-          </RadioGroup>
-
-          {market === 'dk' ? (
+          {danishMode ? (
             <DanishBuying
               financing={draft.financing ?? EMPTY_DRAFT.financing}
               result={result}
@@ -539,7 +512,7 @@ export default function FinanceCalculator() {
       </Tabs>
 
       {anyComplete ? (
-        <AffordabilityPanel profile={draft} />
+        <AffordabilityPanel profile={draft} currency={currency} />
       ) : (
         <SegmentPart name={t('finance.panel.title')} helpText={t('finance.panel.help')}>
           <Text type="tertiary" size="small">

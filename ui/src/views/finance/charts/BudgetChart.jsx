@@ -71,9 +71,10 @@ const ruleMarkerPlugin = {
  * @param {string} [props.rateLabel] What to call that cost in the legend and tooltip. Defaults to
  *   the mortgage wording; the renting side passes the warm rent instead, because "Baufinanzierung"
  *   on a rental chart describes something the user is not doing.
+ * @param {string} [props.currency='EUR'] ISO 4217 code of the amounts.
  * @param {number} [props.height=150]
  */
-export default function BudgetChart({ budget, monthlyRate = 0, rateLabel, height = 150 }) {
+export default function BudgetChart({ budget, monthlyRate = 0, rateLabel, currency, height = 150 }) {
   const t = useTranslation();
   const locale = useLocale();
 
@@ -129,7 +130,7 @@ export default function BudgetChart({ budget, monthlyRate = 0, rateLabel, height
           title: () => t('finance.budget.title'),
           label: (item) => {
             const share = ((item.parsed.x / budget.netIncome) * 100).toFixed(0);
-            return `${item.dataset.label}: ${formatEuro(item.parsed.x, locale)} (${share} %)`;
+            return `${item.dataset.label}: ${formatEuro(item.parsed.x, locale, currency)} (${share} %)`;
           },
         },
       },
@@ -142,7 +143,7 @@ export default function BudgetChart({ budget, monthlyRate = 0, rateLabel, height
         ticks: {
           color: CHART_COLORS.MUTED,
           font: { family: CHART_COLORS.FONT_UI, size: 11 },
-          callback: (value) => formatEuroCompact(value, locale),
+          callback: (value) => formatEuroCompact(value, locale, currency),
         },
       },
       y: { stacked: true, grid: { display: false }, border: { display: false }, ticks: { display: false } },

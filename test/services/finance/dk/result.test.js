@@ -104,6 +104,11 @@ describe('isDanishMarket / isDanishProfileComplete', () => {
     expect(isDanishMarket(null)).toBe(false);
   });
 
+  it('falls back to the country for a household that only saved renting', () => {
+    expect(isDanishMarket({ rulesCountry: 'dk' })).toBe(true);
+    expect(isDanishMarket({ rulesCountry: 'dk', financing: { market: 'de' } })).toBe(false);
+  });
+
   it('needs an income, living costs and a saved buying block, not equity or a Bundesland', () => {
     expect(isDanishProfileComplete(household())).toBe(true);
     expect(isDanishProfileComplete({ ...household(), livingCosts: null })).toBe(false);

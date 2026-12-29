@@ -30,9 +30,10 @@ registerFinanceCharts();
  *
  * @param {Object} props
  * @param {Array} props.items Scored listings from POST /api/finance/affordability.
+ * @param {string} [props.currency='EUR'] What the price axis is in.
  * @param {number} [props.height=340]
  */
-export default function AffordabilityScatter({ items = [], height = 340 }) {
+export default function AffordabilityScatter({ items = [], currency = 'EUR', height = 340 }) {
   const t = useTranslation();
   const locale = useLocale();
   const navigate = useNavigate();
@@ -99,8 +100,8 @@ export default function AffordabilityScatter({ items = [], height = 340 }) {
             label: (context) => {
               const { item } = context.raw;
               const lines = [
-                `${t('finance.scatter.price')}: ${formatEuro(item.price, locale)}`,
-                `${t('finance.scatter.monthlyRate')}: ${formatEuro(item.monthlyPayment, locale)}`,
+                `${t('finance.scatter.price')}: ${formatEuro(item.price, locale, item.currency)}`,
+                `${t('finance.scatter.monthlyRate')}: ${formatEuro(item.monthlyPayment, locale, item.currency)}`,
               ];
               lines.push(
                 item.payoffYearsAtBudget == null
@@ -121,7 +122,7 @@ export default function AffordabilityScatter({ items = [], height = 340 }) {
           ticks: {
             ...base.scales.x.ticks,
             font: { family: CHART_COLORS.FONT_UI, size: 11 },
-            callback: (value) => formatEuroCompact(value, locale),
+            callback: (value) => formatEuroCompact(value, locale, currency),
           },
           title: { display: true, text: t('finance.scatter.axisPrice'), color: CHART_COLORS.MUTED, font: { size: 11 } },
         },
@@ -132,7 +133,7 @@ export default function AffordabilityScatter({ items = [], height = 340 }) {
         },
       },
     };
-  }, [locale, datasets, navigate, t]);
+  }, [locale, currency, datasets, navigate, t]);
 
   if (points.length === 0) {
     return <div className="chartCard__no__data">{t('finance.scatter.empty')}</div>;
