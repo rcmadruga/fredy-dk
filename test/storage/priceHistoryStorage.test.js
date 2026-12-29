@@ -160,14 +160,17 @@ describe('price history storage', () => {
   });
 
   describe('recordPriceObservation and applyPriceChange', () => {
-    it('appends to the history and moves the listing to the new price', async () => {
+    it('appends to the history, with the price it was found at, and moves the listing to the new price', async () => {
       await addListing('a', { price: 1200 });
       await storage.recordPriceObservation('a', 1100, NOW, 'priceProbe');
       await storage.applyPriceChange('a', 1100, NOW);
 
       const row = await db.get('SELECT price, previous_price, price_changed_at FROM listings WHERE id = ?', ['a']);
       expect(row).toEqual({ price: 1100, previous_price: 1200, price_changed_at: NOW });
-      expect(await storage.getPriceHistory('a')).toEqual([{ price: 1100, observed_at: NOW, source: 'priceProbe' }]);
+      expect(await storage.getPriceHistory('a')).toEqual([
+        { price: 1200, observed_at: NOW - 30 * DAY, source: 'baseline' },
+        { price: 1100, observed_at: NOW, source: 'priceProbe' },
+      ]);
     });
 
     it('forgets the stated charges of a rent quoted with them', async () => {
@@ -223,7 +226,7 @@ describe('price history storage', () => {
       await storage.recordPriceObservation('a', 1000, NOW - 2 * DAY, 'x');
       await storage.recordPriceObservation('a', 900, NOW, 'x');
       await storage.recordPriceObservation('a', 950, NOW - 1 * DAY, 'x');
-      expect((await storage.getPriceHistory('a')).map((row) => row.price)).toEqual([1000, 950, 900]);
+      expect((await storage.getPriceHistory('a')).map((row) => row.price)).toEqual([1000, 1000, 950, 900]);
     });
   });
 

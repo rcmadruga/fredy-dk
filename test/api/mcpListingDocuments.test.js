@@ -12,7 +12,9 @@ import { buildPdf } from '../mocks/buildPdf.js';
 vi.mock('../../lib/services/storage/listingsStorage.js', () => ({
   queryListings: vi.fn(() => ({ totalNumber: 0, page: 1, result: [] })),
   getListingById: vi.fn(),
+  getPriceHistory: vi.fn(() => []),
 }));
+vi.mock('../../lib/services/storage/marketReturnStorage.js', () => ({ getMarketReturnsOfListing: vi.fn(() => []) }));
 vi.mock('../../lib/services/storage/listingAttachmentsStorage.js', () => ({
   listAttachments: vi.fn(() => []),
   getAttachment: vi.fn(() => null),

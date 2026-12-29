@@ -57,6 +57,7 @@ export const DRAFT_FIELDS = [
   'scoreConfig',
   'marketFilter',
   'priceChangeThreshold',
+  'radarConfig',
   'paging',
 ];
 
@@ -100,6 +101,7 @@ export function hasContent(draft) {
     draft.scoreConfig != null ||
     draft.marketFilter != null ||
     draft.priceChangeThreshold != null ||
+    draft.radarConfig != null ||
     draft.paging != null
   );
 }

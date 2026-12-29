@@ -1,0 +1,65 @@
+/*
+ * Copyright (c) 2026 by Christian Kellner.
+ * Licensed under Apache-2.0 with Commons Clause and Attribution/Naming Clause
+ */
+
+@import '../../../../tokens.less';
+
+@radar-number-w: 150px;
+
+/* Built like the market target: one row per setting, what it means on the left, the control on the
+   right. */
+.radarConfig {
+  display: flex;
+  flex-direction: column;
+  gap: @space-2;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: @space-3;
+    padding: @space-2 0;
+
+    & + & {
+      border-top: 1px solid @color-border;
+    }
+  }
+
+  &__target {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__label {
+    color: @color-text;
+    font-weight: @weight-medium;
+  }
+
+  &__hint {
+    margin: 0;
+    max-width: 62ch;
+    color: @color-muted;
+    font-size: @text-sm;
+    line-height: 1.5;
+  }
+
+  &__number {
+    flex-shrink: 0;
+    width: @radar-number-w;
+  }
+
+  &__unit {
+    padding: 0 @space-2 0 @space-1;
+    color: @color-muted;
+    font-size: @text-sm;
+  }
+
+  @media (max-width: 700px) {
+    &__number {
+      width: 140px;
+    }
+  }
+}

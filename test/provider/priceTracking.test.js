@@ -137,11 +137,12 @@ describe('#price tracking extractors', () => {
     providersById = new Map((await getProviders()).map((provider) => [provider.metaInformation.id, provider]));
   });
 
-  it('only declares priceTracking with exactly one way to read a price', () => {
+  it('only declares priceTracking with exactly one way to read a price, or from the search alone', () => {
     for (const [id, provider] of providersById) {
       const priceTracking = provider.config.priceTracking;
       if (priceTracking == null) continue;
       const ways = ['selector', 'extract', 'probe', 'browserProbe'].filter((key) => priceTracking[key] != null);
+      if (priceTracking.fromSearch === true && ways.length === 0) continue;
       expect(ways, `${id} must declare exactly one of selector/extract/probe/browserProbe`).toHaveLength(1);
     }
   });
