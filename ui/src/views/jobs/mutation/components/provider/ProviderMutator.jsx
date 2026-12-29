@@ -10,6 +10,8 @@ import { IconExternal } from '../../../../../components/icons/StrokeIcons.jsx';
 import { transform } from '../../../../../services/transformer/providerTransformer';
 import { useSelector } from '../../../../../services/state/store';
 import { validateProviderUrl } from '../../../../../services/jobs/providerUrl.js';
+import { siteSearchToApi } from '../../../../../services/jobs/boligsidenSearch.js';
+import BoligsidenSearchUrls from '../../../../../components/table/BoligsidenSearchUrls.jsx';
 import { labelWithFlags } from '../../../../../services/countryFlags.js';
 import { sortProviders } from '../../../../../services/providerOrder.js';
 
@@ -62,7 +64,10 @@ export default function ProviderMutator({
   const validate = () => {
     const { ok, problem, expectedHost } = validateProviderUrl(providerUrl, selectedProvider);
     if (ok) {
-      return null;
+      const site = selectedProvider.id === 'boligsiden' ? siteSearchToApi(providerUrl) : null;
+      return site?.problem == null
+        ? null
+        : { where: 'url', message: t(`provider.boligsidenUnsupported.${site.problem}`, { detail: site.detail }) };
     }
     switch (problem) {
       case 'bareHost':
@@ -211,6 +216,7 @@ export default function ProviderMutator({
           {validationMessage?.where === 'url' && (
             <span className="providerMutator__error">{validationMessage.message}</span>
           )}
+          {selectedProvider?.id === 'boligsiden' && <BoligsidenSearchUrls url={providerUrl} />}
         </li>
       </ol>
     </Modal>

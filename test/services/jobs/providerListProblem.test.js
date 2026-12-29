@@ -46,7 +46,10 @@ describe('providerListProblem', () => {
     const url = 'https://api.boligsiden.dk/search/cases?zipCodes=5000';
 
     expect(providerListProblem([{ id: 'boligsiden', url }], boligsiden)).toBeNull();
-    expect(providerListProblem([{ id: 'boligsiden', url: 'https://www.boligsiden.dk/tilsalg' }], boligsiden)).toMatch(
+    expect(
+      providerListProblem([{ id: 'boligsiden', url: 'https://www.boligsiden.dk/tilsalg' }], boligsiden),
+    ).toBeNull();
+    expect(providerListProblem([{ id: 'boligsiden', url: 'https://evil.example/tilsalg' }], boligsiden)).toMatch(
       /wrongHost/,
     );
   });

@@ -8,6 +8,8 @@ import { IconDeleteStroked, IconEditStroked } from '@douyinfe/semi-icons';
 import { useTranslation } from '../../services/i18n/i18n.jsx';
 
 import './ProviderTable.less';
+import BoligsidenSearchUrls from './BoligsidenSearchUrls.jsx';
+import { siteSearchToApi } from '../../services/jobs/boligsidenSearch.js';
 
 export default function ProviderTable({ providerData = [], onRemove, onEdit } = {}) {
   const t = useTranslation();
@@ -25,6 +27,9 @@ export default function ProviderTable({ providerData = [], onRemove, onEdit } = 
           title: t('provider.tableColumnUrl'),
           dataIndex: 'url',
           render: (_, data) => {
+            if (data.id === 'boligsiden' && siteSearchToApi(data.url)?.apiUrl != null) {
+              return <BoligsidenSearchUrls url={data.url} />;
+            }
             return (
               <Text link={{ href: data.url, target: '_blank', rel: 'noopener noreferrer' }}>
                 {t('provider.tableOpenProvider')}
