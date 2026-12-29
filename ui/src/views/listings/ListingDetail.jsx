@@ -337,7 +337,14 @@ export default function ListingDetail() {
       }
       await xhrDelete('/api/listings/', { ids: [listing.id], hardDelete });
       Toast.success(t('listing.detail.toastDeleted'));
-      navigate('/listings');
+      // Back to where the listing was opened from, so the list keeps its filters, sorting and page,
+      // which live in the URL. A listing opened from a link has nothing to go back to. react-router
+      // counts the entries it made in `history.state.idx`.
+      if (window.history.state?.idx > 0) {
+        navigate(-1);
+      } else {
+        navigate('/listings');
+      }
     } catch (e) {
       Toast.error(errorMessage(e, t('listing.detail.toastDeleteError')));
     } finally {
